@@ -6,10 +6,12 @@ import type { Order } from '../../types'
 import { Modal } from '../../components/ui/Modal'
 import { Select } from '../../components/ui/Input'
 import toast from 'react-hot-toast'
-
-const STATUS_OPTIONS = Object.entries(ORDER_STATUS_LABELS).map(([value, label]) => ({ value, label }))
+import { useTranslation } from 'react-i18next'
+import { useLanguage } from '../../context/LanguageContext'
 
 export function AdminOrders() {
+  const { t, i18n } = useTranslation()
+  const { language } = useLanguage()
   const [orders, setOrders] = useState<Order[]>([])
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
@@ -36,7 +38,7 @@ export function AdminOrders() {
     if (!error) {
       setOrders(prev => prev.map(o => o.id === orderId ? { ...o, status: status as any } : o))
       if (selectedOrder?.id === orderId) setSelectedOrder(prev => prev ? { ...prev, status: status as any } : null)
-      toast.success('تم تحديث حالة الطلب', { style: { direction: 'rtl' } })
+      toast.success(t('admin.orderStatusUpdated', 'تم تحديث حالة الطلب'), { style: { direction: i18n.language === 'ar' ? 'rtl' : 'ltr' } })
     }
   }
 
@@ -50,9 +52,9 @@ export function AdminOrders() {
   })
 
   return (
-    <div>
+    <div dir={language === 'ar' ? 'rtl' : 'ltr'}>
       <div className="flex items-center justify-between mb-6">
-        <h2 className="text-xl font-bold text-gray-800">الطلبات ({orders.length})</h2>
+        <h2 className="text-xl font-bold text-gray-800">{t('admin.orders')} ({orders.length})</h2>
       </div>
 
       {/* Filters */}
@@ -62,18 +64,20 @@ export function AdminOrders() {
             type="text"
             value={search}
             onChange={e => setSearch(e.target.value)}
-            placeholder="ابحث باسم العميل أو الهاتف..."
-            className="w-full border border-gray-200 rounded-xl pr-10 pl-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+            placeholder={t('admin.searchOrders', 'ابحث باسم العميل أو الهاتف...')}
+            className={`w-full border border-gray-200 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 ${language === 'ar' ? 'pl-4 pr-10' : 'pl-10 pr-4'}`}
           />
-          <Search size={16} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400" />
+          <Search size={16} className={`absolute top-1/2 -translate-y-1/2 text-gray-400 ${language === 'ar' ? 'right-3' : 'left-3'}`} />
         </div>
         <select
           value={filterStatus}
           onChange={e => setFilterStatus(e.target.value)}
           className="border border-gray-200 rounded-xl px-4 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
         >
-          <option value="">جميع الحالات</option>
-          {STATUS_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+          <option value="">{t('admin.allStatuses', 'جميع الحالات')}</option>
+          {Object.keys(ORDER_STATUS_COLORS).map(status => (
+            <option key={status} value={status}>{t(`order.status.${status}`, (ORDER_STATUS_LABELS as any)[status]) as string}</option>
+          ))}
         </select>
       </div>
 
@@ -84,19 +88,19 @@ export function AdminOrders() {
             {[1,2,3,4].map(i => <div key={i} className="h-16 bg-gray-100 rounded-xl animate-pulse" />)}
           </div>
         ) : filtered.length === 0 ? (
-          <div className="text-center py-12 text-gray-500">لا توجد طلبات</div>
+          <div className="text-center py-12 text-gray-500">{t('admin.noOrders', 'لا توجد طلبات')}</div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead className="bg-gray-50">
-                <tr className="text-right text-sm text-gray-500">
-                  <th className="px-4 py-3 font-medium">رقم الطلب</th>
-                  <th className="px-4 py-3 font-medium">العميل</th>
-                  <th className="px-4 py-3 font-medium hidden sm:table-cell">الولاية</th>
-                  <th className="px-4 py-3 font-medium">المبلغ</th>
-                  <th className="px-4 py-3 font-medium">الحالة</th>
-                  <th className="px-4 py-3 font-medium hidden md:table-cell">التاريخ</th>
-                  <th className="px-4 py-3 font-medium">إجراءات</th>
+                <tr className={`${language === 'ar' ? 'text-right' : 'text-left'} text-sm text-gray-500`}>
+                  <th className="px-4 py-3 font-medium">{t('admin.orderNumber', 'رقم الطلب')}</th>
+                  <th className="px-4 py-3 font-medium">{t('admin.customer', 'العميل')}</th>
+                  <th className="px-4 py-3 font-medium hidden sm:table-cell">{t('admin.wilaya', 'الولاية')}</th>
+                  <th className="px-4 py-3 font-medium">{t('admin.amount', 'المبلغ')}</th>
+                  <th className="px-4 py-3 font-medium">{t('admin.status', 'الحالة')}</th>
+                  <th className="px-4 py-3 font-medium hidden md:table-cell">{t('admin.date', 'التاريخ')}</th>
+                  <th className="px-4 py-3 font-medium">{t('admin.actions', 'إجراءات')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -108,18 +112,20 @@ export function AdminOrders() {
                       <p className="text-xs text-gray-400">{order.customer_phone}</p>
                     </td>
                     <td className="px-4 py-3 text-sm text-gray-600 hidden sm:table-cell">{order.customer_wilaya}</td>
-                    <td className="px-4 py-3 font-bold text-blue-700">{order.total.toLocaleString('ar-DZ')} دج</td>
+                    <td className="px-4 py-3 font-bold text-blue-700">{order.total.toLocaleString(language === 'fr' ? 'fr-FR' : 'ar-DZ')} {t('common.da', 'دج')}</td>
                     <td className="px-4 py-3">
                       <select
                         value={order.status}
                         onChange={e => updateStatus(order.id, e.target.value)}
                         className={`text-xs font-medium px-2 py-1 rounded-full border-0 cursor-pointer ${ORDER_STATUS_COLORS[order.status]}`}
                       >
-                        {STATUS_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+                        {Object.keys(ORDER_STATUS_COLORS).map(status => (
+                          <option key={status} value={status}>{t(`order.status.${status}`, (ORDER_STATUS_LABELS as any)[status]) as string}</option>
+                        ))}
                       </select>
                     </td>
                     <td className="px-4 py-3 text-xs text-gray-500 hidden md:table-cell">
-                      {new Date(order.created_at).toLocaleDateString('ar-DZ')}
+                      {new Date(order.created_at).toLocaleDateString(language === 'fr' ? 'fr-FR' : 'ar-DZ')}
                     </td>
                     <td className="px-4 py-3">
                       <button
@@ -139,21 +145,21 @@ export function AdminOrders() {
 
       {/* Order Detail Modal */}
       {selectedOrder && (
-        <Modal isOpen={true} onClose={() => setSelectedOrder(null)} title={`الطلب #${selectedOrder.id.slice(-8).toUpperCase()}`} size="lg">
-          <div className="p-6 space-y-4">
+        <Modal isOpen={true} onClose={() => setSelectedOrder(null)} title={`${t('admin.orderHash', 'الطلب #')}${selectedOrder.id.slice(-8).toUpperCase()}`} size="lg">
+          <div className="p-6 space-y-4" dir={language === 'ar' ? 'rtl' : 'ltr'}>
             <div className="flex items-center justify-between">
               <span className={`px-3 py-1 rounded-full text-sm font-medium ${ORDER_STATUS_COLORS[selectedOrder.status]}`}>
-                {ORDER_STATUS_LABELS[selectedOrder.status]}
+                {t(`order.status.${selectedOrder.status}`, (ORDER_STATUS_LABELS as any)[selectedOrder.status]) as string}
               </span>
-              <p className="text-sm text-gray-500">{new Date(selectedOrder.created_at).toLocaleString('ar-DZ')}</p>
+              <p className="text-sm text-gray-500">{new Date(selectedOrder.created_at).toLocaleString(language === 'fr' ? 'fr-FR' : 'ar-DZ')}</p>
             </div>
 
             <div className="bg-gray-50 rounded-xl p-4 space-y-2 text-sm">
-              <p><span className="text-gray-500">الاسم:</span> <strong>{selectedOrder.customer_name}</strong></p>
-              <p><span className="text-gray-500">الهاتف:</span> <strong>{selectedOrder.customer_phone}</strong></p>
-              <p><span className="text-gray-500">الولاية:</span> <strong>{selectedOrder.customer_wilaya}</strong></p>
-              <p><span className="text-gray-500">العنوان:</span> <strong>{selectedOrder.customer_address}</strong></p>
-              {selectedOrder.notes && <p><span className="text-gray-500">ملاحظات:</span> {selectedOrder.notes}</p>}
+              <p><span className="text-gray-500">{t('admin.nameLabel', 'الاسم:')}</span> <strong>{selectedOrder.customer_name}</strong></p>
+              <p><span className="text-gray-500">{t('admin.phoneLabel', 'الهاتف:')}</span> <strong>{selectedOrder.customer_phone}</strong></p>
+              <p><span className="text-gray-500">{t('admin.wilayaLabel', 'الولاية:')}</span> <strong>{selectedOrder.customer_wilaya}</strong></p>
+              <p><span className="text-gray-500">{t('admin.addressLabel', 'العنوان:')}</span> <strong>{selectedOrder.customer_address}</strong></p>
+              {selectedOrder.notes && <p><span className="text-gray-500">{t('admin.notesLabel', 'ملاحظات:')}</span> {selectedOrder.notes}</p>}
             </div>
 
             <div>
@@ -177,19 +183,19 @@ export function AdminOrders() {
             </div>
 
             <div>
-              <p className="text-sm font-medium text-gray-700 mb-2">تغيير الحالة:</p>
+              <p className="text-sm font-medium text-gray-700 mb-2">{t('admin.changeStatus', 'تغيير الحالة:')}</p>
               <div className="flex flex-wrap gap-2">
-                {STATUS_OPTIONS.map(s => (
+                {Object.keys(ORDER_STATUS_COLORS).map(s => (
                   <button
-                    key={s.value}
-                    onClick={() => updateStatus(selectedOrder.id, s.value)}
+                    key={s}
+                    onClick={() => updateStatus(selectedOrder.id, s)}
                     className={`px-3 py-1.5 rounded-full text-sm font-medium transition-all active:scale-95 ${
-                      selectedOrder.status === s.value
-                        ? ORDER_STATUS_COLORS[s.value as keyof typeof ORDER_STATUS_COLORS] + ' ring-2 ring-offset-1 ring-blue-400'
+                      selectedOrder.status === s
+                        ? ORDER_STATUS_COLORS[s as keyof typeof ORDER_STATUS_COLORS] + ' ring-2 ring-offset-1 ring-blue-400'
                         : 'bg-gray-100 text-gray-600 md:hover:bg-gray-200'
                     }`}
                   >
-                    {s.label}
+                    {t(`order.status.${s}`, (ORDER_STATUS_LABELS as any)[s]) as string}
                   </button>
                 ))}
               </div>

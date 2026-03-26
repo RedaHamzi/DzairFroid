@@ -6,8 +6,10 @@ import { useAuth } from '../context/AuthContext'
 import { ORDER_STATUS_LABELS, ORDER_STATUS_COLORS } from '../types'
 import type { Order } from '../types'
 import { Modal } from '../components/ui/Modal'
+import { useTranslation } from 'react-i18next'
 
 export function OrdersPage() {
+  const { t, i18n } = useTranslation()
   const [orders, setOrders] = useState<Order[]>([])
   const [loading, setLoading] = useState(true)
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null)
@@ -28,13 +30,25 @@ export function OrdersPage() {
     setLoading(false)
   }
 
+  const getOrderStatus = (status: string) => {
+    switch (status) {
+      case 'pending': return t('orders.status_pending', 'في الانتظار')
+      case 'confirmed': return t('orders.status_confirmed', 'مؤكد')
+      case 'processing': return t('orders.status_processing', 'قيد المعالجة')
+      case 'shipped': return t('orders.status_shipped', 'تم الشحن')
+      case 'delivered': return t('orders.status_delivered', 'تم التوصيل')
+      case 'cancelled': return t('orders.status_cancelled', 'ملغي')
+      default: return status
+    }
+  }
+
   if (!user) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
           <Package size={64} className="mx-auto text-gray-300 mb-4" />
-          <p className="text-gray-600 mb-4">يجب تسجيل الدخول لعرض طلباتك</p>
-          <Link to="/login" className="text-blue-600 font-medium">تسجيل الدخول</Link>
+          <p className="text-gray-600 mb-4">{t('orders.loginRequired', 'يجب تسجيل الدخول لعرض طلباتك')}</p>
+          <Link to="/login" className="text-blue-600 font-medium">{t('nav.login')}</Link>
         </div>
       </div>
     )
@@ -43,7 +57,7 @@ export function OrdersPage() {
   return (
     <div className="min-h-screen bg-gray-50 py-8">
       <div className="max-w-4xl mx-auto px-4">
-        <h1 className="text-2xl font-bold text-gray-800 mb-6">طلباتي</h1>
+        <h1 className="text-2xl font-bold text-gray-800 mb-6">{t('orders.title')}</h1>
 
         {loading ? (
           <div className="space-y-4">
@@ -60,9 +74,9 @@ export function OrdersPage() {
         ) : orders.length === 0 ? (
           <div className="text-center py-16 animate-popup">
             <Package size={80} className="mx-auto text-gray-300 mb-4" />
-            <h2 className="text-xl font-bold text-gray-700 mb-2">لا توجد طلبات</h2>
-            <p className="text-gray-500 mb-6">لم تقم بأي طلب بعد</p>
-            <Link to="/shop" className="text-blue-600 font-medium underline">تسوق الآن</Link>
+            <h2 className="text-xl font-bold text-gray-700 mb-2">{t('orders.noOrders')}</h2>
+            <p className="text-gray-500 mb-6">{t('orders.noOrdersDesc')}</p>
+            <Link to="/shop" className="text-blue-600 font-medium underline">{t('orders.shopNow')}</Link>
           </div>
         ) : (
           <div className="space-y-4">
@@ -70,23 +84,23 @@ export function OrdersPage() {
               <div key={order.id} className="bg-white rounded-2xl p-5 shadow-sm animate-popup-sm" style={{ animationDelay: `${i * 0.05}s` }}>
                 <div className="flex items-start justify-between gap-3 mb-3">
                   <div>
-                    <p className="font-bold text-gray-800">طلب #{order.id.slice(-8).toUpperCase()}</p>
-                    <p className="text-sm text-gray-500">{new Date(order.created_at).toLocaleDateString('ar-DZ')}</p>
+                    <p className="font-bold text-gray-800">{t('orders.order', 'طلب')} #{order.id.slice(-8).toUpperCase()}</p>
+                    <p className="text-sm text-gray-500">{new Date(order.created_at).toLocaleDateString(i18n.language === 'fr' ? 'fr-FR' : 'ar-DZ')}</p>
                   </div>
                   <span className={`px-3 py-1 rounded-full text-xs font-medium ${ORDER_STATUS_COLORS[order.status]}`}>
-                    {ORDER_STATUS_LABELS[order.status]}
+                    {getOrderStatus(order.status)}
                   </span>
                 </div>
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-sm text-gray-600">{(order as any).order_items?.length || 0} منتجات</p>
-                    <p className="font-bold text-blue-700 text-lg">{order.total.toLocaleString('ar-DZ')} دج</p>
+                    <p className="text-sm text-gray-600">{(order as any).order_items?.length || 0} {t('cart.items')}</p>
+                    <p className="font-bold text-blue-700 text-lg">{order.total.toLocaleString(i18n.language === 'fr' ? 'fr-FR' : 'ar-DZ')} {t('common.da')}</p>
                   </div>
                   <button
                     onClick={() => setSelectedOrder(order)}
                     className="flex items-center gap-2 text-blue-600 text-sm font-medium md:hover:underline active:opacity-70"
                   >
-                    <Eye size={16} /> التفاصيل
+                    <Eye size={16} /> {t('orders.details')}
                   </button>
                 </div>
               </div>
@@ -97,42 +111,42 @@ export function OrdersPage() {
 
       {/* Order Detail Modal */}
       {selectedOrder && (
-        <Modal isOpen={true} onClose={() => setSelectedOrder(null)} title={`تفاصيل الطلب #${selectedOrder.id.slice(-8).toUpperCase()}`} size="lg">
+        <Modal isOpen={true} onClose={() => setSelectedOrder(null)} title={`${t('orders.orderDetails', 'تفاصيل الطلب')} #${selectedOrder.id.slice(-8).toUpperCase()}`} size="lg">
           <div className="p-6">
             <div className="flex items-center justify-between mb-4">
               <div>
-                <p className="text-sm text-gray-500">{new Date(selectedOrder.created_at).toLocaleDateString('ar-DZ', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</p>
+                <p className="text-sm text-gray-500">{new Date(selectedOrder.created_at).toLocaleDateString(i18n.language === 'fr' ? 'fr-FR' : 'ar-DZ', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</p>
               </div>
               <span className={`px-3 py-1 rounded-full text-sm font-medium ${ORDER_STATUS_COLORS[selectedOrder.status]}`}>
-                {ORDER_STATUS_LABELS[selectedOrder.status]}
+                {getOrderStatus(selectedOrder.status)}
               </span>
             </div>
 
-            <div className="bg-gray-50 rounded-xl p-4 mb-4 space-y-2 text-sm">
-              <p><span className="text-gray-500">الاسم:</span> <strong>{selectedOrder.customer_name}</strong></p>
-              <p><span className="text-gray-500">الهاتف:</span> <strong>{selectedOrder.customer_phone}</strong></p>
-              <p><span className="text-gray-500">العنوان:</span> <strong>{selectedOrder.customer_address}, {selectedOrder.customer_wilaya}</strong></p>
-              {selectedOrder.notes && <p><span className="text-gray-500">ملاحظات:</span> {selectedOrder.notes}</p>}
+            <div className="bg-gray-50 rounded-xl p-4 mb-4 space-y-2 text-sm" dir={i18n.language === 'ar' ? 'rtl' : 'ltr'}>
+              <p><span className="text-gray-500">{t('checkout.fullName')}:</span> <strong>{selectedOrder.customer_name}</strong></p>
+              <p><span className="text-gray-500">{t('checkout.phone')}:</span> <strong>{selectedOrder.customer_phone}</strong></p>
+              <p><span className="text-gray-500">{t('checkout.address')}:</span> <strong>{selectedOrder.customer_address}, {selectedOrder.customer_wilaya}</strong></p>
+              {selectedOrder.notes && <p><span className="text-gray-500">{t('checkout.notes')}:</span> {selectedOrder.notes}</p>}
             </div>
 
             <div className="mb-4">
-              <h3 className="font-bold text-gray-700 mb-3">المنتجات</h3>
+              <h3 className="font-bold text-gray-700 mb-3">{t('orders.items')}</h3>
               <div className="space-y-3">
                 {(selectedOrder as any).order_items?.map((item: any) => (
                   <div key={item.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
                     <div>
                       <p className="font-medium text-gray-800 text-sm">{item.product_name}</p>
-                      <p className="text-xs text-gray-500">الكمية: {item.quantity}</p>
+                      <p className="text-xs text-gray-500">{t('cart.quantity')}: {item.quantity}</p>
                     </div>
-                    <p className="font-bold text-blue-700 text-sm">{(item.price * item.quantity).toLocaleString('ar-DZ')} دج</p>
+                    <p className="font-bold text-blue-700 text-sm">{(item.price * item.quantity).toLocaleString(i18n.language === 'fr' ? 'fr-FR' : 'ar-DZ')} {t('common.da')}</p>
                   </div>
                 ))}
               </div>
             </div>
 
             <div className="border-t border-gray-100 pt-4 flex justify-between items-center">
-              <span className="font-bold text-gray-800">الإجمالي:</span>
-              <span className="font-bold text-2xl text-blue-700">{selectedOrder.total.toLocaleString('ar-DZ')} دج</span>
+              <span className="font-bold text-gray-800">{t('cart.total')}:</span>
+              <span className="font-bold text-2xl text-blue-700">{selectedOrder.total.toLocaleString(i18n.language === 'fr' ? 'fr-FR' : 'ar-DZ')} {t('common.da')}</span>
             </div>
           </div>
         </Modal>

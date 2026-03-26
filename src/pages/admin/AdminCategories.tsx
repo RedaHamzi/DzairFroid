@@ -7,10 +7,14 @@ import { Input, Textarea } from '../../components/ui/Input'
 import { Modal } from '../../components/ui/Modal'
 import { uploadToCloudinary } from '../../lib/cloudinary'
 import toast from 'react-hot-toast'
+import { useTranslation } from 'react-i18next'
+import { useLanguage } from '../../context/LanguageContext'
 
-const EMPTY_FORM = { name: '', name_ar: '', slug: '', description: '', image_url: '' }
+const EMPTY_FORM = { name: '', name_ar: '', name_fr: '', slug: '', description: '', description_fr: '', image_url: '' }
 
 export function AdminCategories() {
+  const { t, i18n } = useTranslation()
+  const { language } = useLanguage()
   const [categories, setCategories] = useState<Category[]>([])
   const [loading, setLoading] = useState(true)
   const [showModal, setShowModal] = useState(false)
@@ -28,8 +32,10 @@ export function AdminCategories() {
     setLoading(false)
   }
 
-  const generateSlug = (name: string) =>
-    name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+  const generateSlug = (name: string) => {
+    const slugified = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+    return slugified || `category-${Date.now()}`
+  }
 
   const openCreate = () => {
     setEditing(null)
@@ -37,9 +43,17 @@ export function AdminCategories() {
     setShowModal(true)
   }
 
-  const openEdit = (cat: Category) => {
+  const openEdit = (cat: any) => {
     setEditing(cat)
-    setForm({ name: cat.name, name_ar: cat.name_ar || '', slug: cat.slug, description: cat.description || '', image_url: cat.image_url || '' })
+    setForm({ 
+      name: cat.name || '', 
+      name_ar: cat.name_ar || '', 
+      name_fr: cat.name_fr || '', 
+      slug: cat.slug || '', 
+      description: cat.description || '', 
+      description_fr: cat.description_fr || '', 
+      image_url: cat.image_url || '' 
+    })
     setShowModal(true)
   }
 
@@ -50,25 +64,28 @@ export function AdminCategories() {
     try {
       const url = await uploadToCloudinary(file, 'categories')
       setForm(f => ({ ...f, image_url: url }))
-      toast.success('تم رفع الصورة!', { style: { direction: 'rtl' } })
+      toast.success(t('admin.imagesUploaded', 'تم رفع الصورة!'), { style: { direction: i18n.language === 'ar' ? 'rtl' : 'ltr' } })
     } catch {
-      toast.error('فشل رفع الصورة', { style: { direction: 'rtl' } })
+      toast.error(t('admin.imagesUploadFailed', 'فشل رفع الصورة'), { style: { direction: i18n.language === 'ar' ? 'rtl' : 'ltr' } })
     } finally {
       setUploading(false)
     }
   }
 
   const handleSave = async () => {
-    if (!form.name.trim()) {
-      toast.error('اسم الفئة مطلوب', { style: { direction: 'rtl' } })
+    if (!form.name.trim() && !form.name_ar.trim() && !form.name_fr.trim()) {
+      toast.error(t('admin.fillRequired', 'اسم الفئة مطلوب'), { style: { direction: i18n.language === 'ar' ? 'rtl' : 'ltr' } })
       return
     }
     setSaving(true)
+    const primaryName = form.name || form.name_fr || form.name_ar;
     const data = {
-      name: form.name,
+      name: primaryName,
       name_ar: form.name_ar || null,
-      slug: form.slug || generateSlug(form.name),
+      name_fr: form.name_fr || null,
+      slug: form.slug || generateSlug(primaryName),
       description: form.description || null,
+      description_fr: form.description_fr || null,
       image_url: form.image_url || null,
     }
 
@@ -81,9 +98,9 @@ export function AdminCategories() {
       error = res.error
     }
 
-    if (error) toast.error('حدث خطأ: ' + error.message, { style: { direction: 'rtl' } })
+    if (error) toast.error(t('admin.saveError', 'حدث خطأ: ') + error.message, { style: { direction: i18n.language === 'ar' ? 'rtl' : 'ltr' } })
     else {
-      toast.success(editing ? 'تم التحديث!' : 'تم الإضافة!', { style: { direction: 'rtl' } })
+      toast.success(editing ? t('admin.updated', 'تم التحديث!') : t('admin.added', 'تم الإضافة!'), { style: { direction: i18n.language === 'ar' ? 'rtl' : 'ltr' } })
       setShowModal(false)
       fetchCategories()
     }
@@ -91,17 +108,17 @@ export function AdminCategories() {
   }
 
   const handleDelete = async (id: string) => {
-    if (!confirm('هل أنت متأكد من حذف هذه الفئة؟')) return
+    if (!confirm(t('admin.confirmDelete', 'هل أنت متأكد من حذف هذه الفئة؟'))) return
     const { error } = await supabase.from('categories').delete().eq('id', id)
-    if (error) toast.error('فشل الحذف', { style: { direction: 'rtl' } })
-    else { toast.success('تم الحذف', { style: { direction: 'rtl' } }); fetchCategories() }
+    if (error) toast.error(t('admin.deleteFailed', 'فشل الحذف'), { style: { direction: i18n.language === 'ar' ? 'rtl' : 'ltr' } })
+    else { toast.success(t('admin.deleted', 'تم الحذف'), { style: { direction: i18n.language === 'ar' ? 'rtl' : 'ltr' } }); fetchCategories() }
   }
 
   return (
-    <div>
+    <div dir={language === 'ar' ? 'rtl' : 'ltr'}>
       <div className="flex items-center justify-between mb-6">
-        <h2 className="text-xl font-bold text-gray-800">الأقسام ({categories.length})</h2>
-        <Button onClick={openCreate}><Plus size={18} /> قسم جديد</Button>
+        <h2 className="text-xl font-bold text-gray-800">{t('admin.categories')} ({categories.length})</h2>
+        <Button onClick={openCreate}><Plus size={18} /> {t('admin.newCategory', 'قسم جديد')}</Button>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -120,13 +137,13 @@ export function AdminCategories() {
             </div>
             <div className="p-4">
               <p className="font-bold text-gray-800">{cat.name_ar || cat.name}</p>
-              {cat.name_ar && <p className="text-xs text-gray-400">{cat.name}</p>}
+              {cat.name_ar && <p className="text-xs text-gray-400">{(cat as any).name_fr || cat.name}</p>}
               <div className="flex gap-2 mt-3">
-                <button onClick={() => openEdit(cat)} className="flex-1 flex items-center justify-center gap-1 py-1.5 text-sm text-blue-600 border border-blue-200 rounded-lg active:scale-95 transition-all">
-                  <Edit size={14} /> تعديل
+                <button onClick={() => openEdit(cat)} className="flex-1 flex items-center justify-center gap-1 py-1.5 text-sm text-blue-600 border border-blue-200 rounded-lg active:scale-95 transition-all md:hover:bg-blue-50">
+                  <Edit size={14} /> {t('admin.edit', 'تعديل')}
                 </button>
-                <button onClick={() => handleDelete(cat.id)} className="flex-1 flex items-center justify-center gap-1 py-1.5 text-sm text-red-500 border border-red-200 rounded-lg active:scale-95 transition-all">
-                  <Trash2 size={14} /> حذف
+                <button onClick={() => handleDelete(cat.id)} className="flex-1 flex items-center justify-center gap-1 py-1.5 text-sm text-red-500 border border-red-200 rounded-lg active:scale-95 transition-all md:hover:bg-red-50">
+                  <Trash2 size={14} /> {t('admin.delete', 'حذف')}
                 </button>
               </div>
             </div>
@@ -134,16 +151,17 @@ export function AdminCategories() {
         ))}
       </div>
 
-      <Modal isOpen={showModal} onClose={() => setShowModal(false)} title={editing ? 'تعديل قسم' : 'قسم جديد'}>
-        <div className="p-6 space-y-4">
-          <Input label="الاسم (بالفرنسية/إنجليزية)" value={form.name} onChange={e => { setForm(f => ({...f, name: e.target.value, slug: generateSlug(e.target.value)})) }} required />
-          <Input label="الاسم بالعربية" value={form.name_ar} onChange={e => setForm(f => ({...f, name_ar: e.target.value}))} />
-          <Input label="الرابط (slug)" value={form.slug} onChange={e => setForm(f => ({...f, slug: e.target.value}))} />
-          <Textarea label="الوصف" value={form.description} onChange={e => setForm(f => ({...f, description: e.target.value}))} rows={2} />
+      <Modal isOpen={showModal} onClose={() => setShowModal(false)} title={editing ? t('admin.editCategory', 'تعديل قسم') : t('admin.newCategory', 'قسم جديد')}>
+        <div className="p-6 space-y-4" dir={language === 'ar' ? 'rtl' : 'ltr'}>
+          <Input label={t('admin.nameFr', 'الاسم (بالفرنسية)')} value={form.name_fr || form.name} onChange={e => { setForm(f => ({...f, name_fr: e.target.value, name: e.target.value, slug: generateSlug(e.target.value)})) }} required />
+          <Input label={t('admin.nameAr', 'الاسم بالعربية')} value={form.name_ar} onChange={e => setForm(f => ({...f, name_ar: e.target.value}))} />
+          <Input label={t('admin.slug', 'الرابط (slug)')} value={form.slug} onChange={e => setForm(f => ({...f, slug: e.target.value}))} />
+          <Textarea label={t('admin.descriptionFr', 'الوصف (بالفرنسية)')} value={form.description_fr || form.description} onChange={e => setForm(f => ({...f, description_fr: e.target.value, description: e.target.value}))} rows={2} />
+          <Textarea label={t('admin.descriptionAr', 'الوصف (بالعربية)')} value={form.description} onChange={e => setForm(f => ({...f, description: e.target.value}))} rows={2} />
 
           {/* Image */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">صورة الفئة</label>
+            <label className="block text-sm font-medium text-gray-700 mb-2">{t('admin.categoryImage', 'صورة الفئة')}</label>
             {form.image_url ? (
               <div className="relative w-full h-32 rounded-xl overflow-hidden">
                 <img src={form.image_url} alt="" className="w-full h-full object-cover" />
@@ -154,15 +172,15 @@ export function AdminCategories() {
             ) : (
               <label className={`flex flex-col items-center justify-center h-24 border-2 border-dashed border-gray-300 rounded-xl cursor-pointer md:hover:border-blue-500 md:hover:bg-blue-50 transition-colors ${uploading ? 'opacity-50' : ''}`}>
                 <Upload size={20} className="text-gray-400 mb-1" />
-                <span className="text-sm text-gray-500">رفع صورة</span>
+                <span className="text-sm text-gray-500">{t('admin.uploadImage', 'رفع صورة')}</span>
                 <input type="file" accept="image/*" onChange={handleImageUpload} className="hidden" disabled={uploading} />
               </label>
             )}
           </div>
 
           <div className="flex gap-3">
-            <Button onClick={handleSave} loading={saving} className="flex-1">{editing ? 'حفظ' : 'إضافة'}</Button>
-            <Button variant="outline" onClick={() => setShowModal(false)} className="flex-1">إلغاء</Button>
+            <Button onClick={handleSave} loading={saving} className="flex-1">{editing ? t('admin.save', 'حفظ') : t('admin.add', 'إضافة')}</Button>
+            <Button variant="outline" onClick={() => setShowModal(false)} className="flex-1">{t('admin.cancel', 'إلغاء')}</Button>
           </div>
         </div>
       </Modal>

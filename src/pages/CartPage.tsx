@@ -10,11 +10,13 @@ import { supabase } from '../lib/supabase'
 import { ALGERIA_WILAYAS } from '../types'
 import { optimizeImageUrl } from '../lib/cloudinary'
 import toast from 'react-hot-toast'
+import { useTranslation } from 'react-i18next'
 
 export function CartPage() {
   const { items, removeFromCart, updateQuantity, clearCart, total, itemCount } = useCart()
   const { user, profile } = useAuth()
   const navigate = useNavigate()
+  const { t, i18n } = useTranslation()
   const [showCheckout, setShowCheckout] = useState(false)
   const [loading, setLoading] = useState(false)
   const [form, setForm] = useState({
@@ -28,10 +30,10 @@ export function CartPage() {
 
   const validate = () => {
     const e: Record<string, string> = {}
-    if (!form.customer_name.trim()) e.customer_name = 'الاسم مطلوب'
-    if (!form.customer_phone.trim()) e.customer_phone = 'رقم الهاتف مطلوب'
-    if (!form.customer_address.trim()) e.customer_address = 'العنوان مطلوب'
-    if (!form.customer_wilaya) e.customer_wilaya = 'الولاية مطلوبة'
+    if (!form.customer_name.trim()) e.customer_name = t('auth.nameRequired', 'الاسم مطلوب')
+    if (!form.customer_phone.trim()) e.customer_phone = t('auth.phoneRequired', 'رقم الهاتف مطلوب')
+    if (!form.customer_address.trim()) e.customer_address = t('checkout.addressRequired', 'العنوان مطلوب')
+    if (!form.customer_wilaya) e.customer_wilaya = t('checkout.wilayaRequired', 'الولاية مطلوبة')
     setErrors(e)
     return Object.keys(e).length === 0
   }
@@ -40,6 +42,22 @@ export function CartPage() {
     if (!validate()) return
     setLoading(true)
     try {
+      // Stock validation check
+      const productIds = items.map(i => i.product.id)
+      const { data: currentProducts, error: stockError } = await supabase
+        .from('products')
+        .select('id, stock, name')
+        .in('id', productIds)
+
+      if (stockError) throw stockError
+
+      for (const item of items) {
+        const p = currentProducts?.find(cp => cp.id === item.product.id)
+        if (p && p.stock !== null && p.stock < item.quantity) {
+          throw new Error(`نفذت الكمية للمنتج: ${p.name || item.product.name}`)
+        }
+      }
+
       const { data: order, error } = await supabase
         .from('orders')
         .insert({
@@ -71,13 +89,13 @@ export function CartPage() {
 
       clearCart()
       setShowCheckout(false)
-      toast.success('تم إرسال طلبك بنجاح! سنتواصل معك قريباً 🎉', {
+      toast.success(t('checkout.success'), {
         duration: 5000,
-        style: { direction: 'rtl' }
+        style: { direction: i18n.language === 'ar' ? 'rtl' : 'ltr' }
       })
-      navigate(`/orders`)
-    } catch (err) {
-      toast.error('حدث خطأ، حاول مرة أخرى', { style: { direction: 'rtl' } })
+      navigate(user ? '/orders' : '/')
+    } catch (err: any) {
+      toast.error(err.message || t('common.error'), { style: { direction: i18n.language === 'ar' ? 'rtl' : 'ltr' } })
     } finally {
       setLoading(false)
     }
@@ -88,10 +106,10 @@ export function CartPage() {
       <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4">
         <div className="text-center animate-popup">
           <ShoppingBag size={80} className="mx-auto text-gray-300 mb-6" />
-          <h2 className="text-2xl font-bold text-gray-700 mb-3">سلة التسوق فارغة</h2>
-          <p className="text-gray-500 mb-6">أضف بعض المنتجات لتبدأ التسوق</p>
+          <h2 className="text-2xl font-bold text-gray-700 mb-3">{t('cart.empty')}</h2>
+          <p className="text-gray-500 mb-6">{t('cart.emptyDesc')}</p>
           <Link to="/shop">
-            <Button size="lg">تصفح المنتجات</Button>
+            <Button size="lg">{t('cart.startShopping')}</Button>
           </Link>
         </div>
       </div>
@@ -101,7 +119,7 @@ export function CartPage() {
   return (
     <div className="min-h-screen bg-gray-50 py-8">
       <div className="max-w-6xl mx-auto px-4">
-        <h1 className="text-2xl font-bold text-gray-800 mb-6">سلة التسوق ({itemCount})</h1>
+        <h1 className="text-2xl font-bold text-gray-800 mb-6">{t('cart.title')} ({itemCount})</h1>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Items */}
@@ -121,7 +139,7 @@ export function CartPage() {
                     {item.product.name}
                   </Link>
                   {item.product.brand && <p className="text-xs text-blue-600 mt-1">{item.product.brand}</p>}
-                  <p className="font-bold text-blue-700 mt-2">{item.product.price.toLocaleString('ar-DZ')} دج</p>
+                  <p className="font-bold text-blue-700 mt-2">{item.product.price.toLocaleString(i18n.language === 'fr' ? 'fr-FR' : 'ar-DZ')} {t('common.da')}</p>
                   <div className="flex items-center justify-between mt-3">
                     <div className="flex items-center border border-gray-200 rounded-lg">
                       <button
@@ -147,7 +165,7 @@ export function CartPage() {
                   </div>
                 </div>
                 <div className="hidden sm:block text-right shrink-0">
-                  <p className="font-bold text-blue-700">{(item.product.price * item.quantity).toLocaleString('ar-DZ')} دج</p>
+                  <p className="font-bold text-blue-700">{(item.product.price * item.quantity).toLocaleString(i18n.language === 'fr' ? 'fr-FR' : 'ar-DZ')} {t('common.da')}</p>
                 </div>
               </div>
             ))}
@@ -156,27 +174,27 @@ export function CartPage() {
           {/* Summary */}
           <div className="lg:col-span-1">
             <div className="bg-white rounded-2xl p-6 shadow-sm sticky top-24 animate-popup-sm">
-              <h2 className="font-bold text-gray-800 text-lg mb-4">ملخص الطلب</h2>
+              <h2 className="font-bold text-gray-800 text-lg mb-4">{t('checkout.orderSummary')}</h2>
               <div className="space-y-3 mb-4">
                 {items.map(item => (
                   <div key={item.product.id} className="flex justify-between text-sm text-gray-600">
                     <span className="line-clamp-1 flex-1">{item.product.name} × {item.quantity}</span>
-                    <span className="font-medium shrink-0 mr-2">{(item.product.price * item.quantity).toLocaleString('ar-DZ')} دج</span>
+                    <span className="font-medium shrink-0 rtl:mr-2 ltr:ml-2">{(item.product.price * item.quantity).toLocaleString(i18n.language === 'fr' ? 'fr-FR' : 'ar-DZ')} {t('common.da')}</span>
                   </div>
                 ))}
               </div>
               <div className="border-t border-gray-100 pt-4 mb-6">
                 <div className="flex justify-between items-center">
-                  <span className="font-bold text-gray-800">الإجمالي</span>
-                  <span className="font-bold text-2xl text-blue-700">{total.toLocaleString('ar-DZ')} دج</span>
+                  <span className="font-bold text-gray-800">{t('cart.total')}</span>
+                  <span className="font-bold text-2xl text-blue-700">{total.toLocaleString(i18n.language === 'fr' ? 'fr-FR' : 'ar-DZ')} {t('common.da')}</span>
                 </div>
-                <p className="text-xs text-green-600 mt-1">🚚 الشحن مجاني</p>
+                <p className="text-xs text-green-600 mt-1">🚚 {t('cart.shipping')} {t('cart.free')}</p>
               </div>
               <Button onClick={() => setShowCheckout(true)} size="lg" className="w-full mb-3">
-                إتمام الطلب
+                {t('cart.checkout')}
               </Button>
               <Link to="/shop" className="block text-center text-blue-600 text-sm md:hover:underline">
-                متابعة التسوق
+                {t('cart.continue')}
               </Link>
             </div>
           </div>
@@ -184,15 +202,15 @@ export function CartPage() {
       </div>
 
       {/* Checkout Modal */}
-      <Modal isOpen={showCheckout} onClose={() => setShowCheckout(false)} title="إتمام الطلب" size="lg">
-        <div className="p-6 space-y-4">
+      <Modal isOpen={showCheckout} onClose={() => setShowCheckout(false)} title={t('checkout.title')} size="lg">
+        <div className="p-6 space-y-4" dir={i18n.language === 'ar' ? 'rtl' : 'ltr'}>
           <div className="bg-blue-50 rounded-xl p-4 mb-4">
-            <p className="text-blue-700 font-medium text-sm">💳 الدفع عند الاستلام - بدون رسوم إضافية</p>
+            <p className="text-blue-700 font-medium text-sm">💳 {t('checkout.payOnDelivery')} - {t('checkout.deliveryTime', 'بدون رسوم إضافية')}</p>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Input
-              label="الاسم الكامل"
+              label={t('checkout.fullName')}
               value={form.customer_name}
               onChange={e => setForm(f => ({ ...f, customer_name: e.target.value }))}
               error={errors.customer_name}
@@ -200,7 +218,7 @@ export function CartPage() {
               placeholder="محمد أحمد"
             />
             <Input
-              label="رقم الهاتف"
+              label={t('checkout.phone')}
               value={form.customer_phone}
               onChange={e => setForm(f => ({ ...f, customer_phone: e.target.value }))}
               error={errors.customer_phone}
@@ -210,7 +228,7 @@ export function CartPage() {
             />
           </div>
           <Input
-            label="العنوان التفصيلي"
+            label={t('checkout.address')}
             value={form.customer_address}
             onChange={e => setForm(f => ({ ...f, customer_address: e.target.value }))}
             error={errors.customer_address}
@@ -218,7 +236,7 @@ export function CartPage() {
             placeholder="رقم، شارع، حي، مدينة"
           />
           <Select
-            label="الولاية"
+            label={t('checkout.wilaya')}
             value={form.customer_wilaya}
             onChange={e => setForm(f => ({ ...f, customer_wilaya: e.target.value }))}
             error={errors.customer_wilaya}
@@ -226,20 +244,20 @@ export function CartPage() {
             options={ALGERIA_WILAYAS.map(w => ({ value: w, label: w }))}
           />
           <Textarea
-            label="ملاحظات (اختياري)"
+            label={t('checkout.notes')}
             value={form.notes}
             onChange={e => setForm(f => ({ ...f, notes: e.target.value }))}
             rows={3}
-            placeholder="أي ملاحظات إضافية..."
+            placeholder={t('checkout.notes')}
           />
 
           <div className="border-t border-gray-100 pt-4">
             <div className="flex justify-between items-center mb-4">
-              <span className="font-bold">إجمالي الطلب:</span>
-              <span className="font-bold text-2xl text-blue-700">{total.toLocaleString('ar-DZ')} دج</span>
+              <span className="font-bold">{t('cart.total')}:</span>
+              <span className="font-bold text-2xl text-blue-700">{total.toLocaleString(i18n.language === 'fr' ? 'fr-FR' : 'ar-DZ')} {t('common.da')}</span>
             </div>
             <Button onClick={handleOrder} loading={loading} size="lg" className="w-full">
-              تأكيد الطلب 🎉
+              {t('checkout.placeOrder')} 🎉
             </Button>
           </div>
         </div>

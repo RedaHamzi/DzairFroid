@@ -3,7 +3,6 @@
 Clone complet de https://dzfroid.com — boutique e-commerce algérienne spécialisée dans les pièces détachées froid & climatisation.
 
 ## 🌐 URLs
-- **App (sandbox)**: https://3000-iazto2ebu2mqqhz8zv6fk-dfc00ec5.sandbox.novita.ai
 - **GitHub**: https://github.com/RedaHamzi/DzairFroidTest1
 - **Supabase**: https://supabase.com/dashboard/project/qebvufgyqzdklfstzplc
 

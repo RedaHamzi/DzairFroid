@@ -84,7 +84,7 @@ export function Navbar() {
               <div className="hidden sm:block">
                 <div className="font-bold text-lg text-blue-700 leading-tight">DzFroid</div>
                 <div className="text-xs text-gray-500">
-                  {language === 'fr' ? 'Pièces Froid & Clim' : 'متجر التبريد والتكييف'}
+                  {t('nav.logoDesc', language === 'fr' ? 'Pièces Froid & Clim' : 'متجر التبريد والتكييف')}
                 </div>
               </div>
             </Link>
@@ -170,7 +170,7 @@ export function Navbar() {
                   {isUserOpen && (
                     <div className="absolute top-full end-0 mt-2 w-56 bg-white rounded-xl shadow-xl border border-gray-100 overflow-hidden animate-popup-sm z-50">
                       <div className="px-4 py-3 border-b border-gray-100">
-                        <p className="font-semibold text-gray-800 text-sm">{profile?.full_name || (language === 'fr' ? 'Utilisateur' : 'المستخدم')}</p>
+                        <p className="font-semibold text-gray-800 text-sm">{profile?.full_name || t('nav.defaultUser', language === 'fr' ? 'Utilisateur' : 'المستخدم')}</p>
                         <p className="text-xs text-gray-500 truncate">{user.email}</p>
                       </div>
                       <Link to="/profile" className="flex items-center gap-3 px-4 py-2.5 text-gray-700 md:hover:bg-gray-50 transition-colors text-sm">

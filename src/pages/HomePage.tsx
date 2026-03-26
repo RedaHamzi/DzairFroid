@@ -95,12 +95,12 @@ export function HomePage() {
     <div className="min-h-screen">
       {/* Database setup notice */}
       {error === 'database' && !loading && (
-        <div className="bg-amber-50 border-b border-amber-200 px-4 py-3 text-center text-sm text-amber-800">
-          ⚠️ {language === 'fr'
+        <div className="bg-amber-50 border-b border-amber-200 px-4 py-3 text-center text-sm text-amber-800" dir={language === 'ar' ? 'rtl' : 'ltr'}>
+          ⚠️ {t('home.dbSetup', language === 'fr'
             ? 'Base de données non configurée. Exécutez le schéma SQL dans Supabase.'
             : 'قاعدة البيانات غير مهيأة. قم بتشغيل مخطط SQL في Supabase.'
-          }
-          {' '}<Link to="/setup" className="font-semibold underline">{language === 'fr' ? 'Instructions' : 'التعليمات'}</Link>
+          )}
+          {' '}<Link to="/setup" className="font-semibold underline">{t('home.setupInstructions', language === 'fr' ? 'Instructions' : 'التعليمات')}</Link>
         </div>
       )}
 
@@ -194,7 +194,7 @@ export function HomePage() {
         ) : categories.length === 0 ? (
           <div className="text-center py-12 text-gray-400">
             <div className="text-5xl mb-3">📦</div>
-            <p>{language === 'fr' ? 'Aucune catégorie disponible' : 'لا توجد أقسام متاحة'}</p>
+            <p>{t('home.noCategories', language === 'fr' ? 'Aucune catégorie disponible' : 'لا توجد أقسام متاحة')}</p>
           </div>
         ) : (
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
@@ -262,7 +262,7 @@ export function HomePage() {
           ) : featuredProducts.length === 0 ? (
             <div className="text-center py-12 text-gray-400">
               <div className="text-5xl mb-3">🔥</div>
-              <p>{language === 'fr' ? 'Aucun produit vedette pour le moment' : 'لا توجد منتجات مميزة حالياً'}</p>
+              <p>{t('home.noFeatured', language === 'fr' ? 'Aucun produit vedette pour le moment' : 'لا توجد منتجات مميزة حالياً')}</p>
             </div>
           ) : (
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
@@ -300,7 +300,7 @@ export function HomePage() {
         ) : newProducts.length === 0 ? (
           <div className="text-center py-12 text-gray-400">
             <div className="text-5xl mb-3">🆕</div>
-            <p>{language === 'fr' ? 'Aucun nouveau produit pour le moment' : 'لا توجد منتجات جديدة حالياً'}</p>
+            <p>{t('home.noNew', language === 'fr' ? 'Aucun nouveau produit pour le moment' : 'لا توجد منتجات جديدة حالياً')}</p>
           </div>
         ) : (
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">

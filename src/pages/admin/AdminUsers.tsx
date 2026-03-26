@@ -3,8 +3,12 @@ import { Search, Shield, User } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
 import type { Profile } from '../../types'
 import toast from 'react-hot-toast'
+import { useTranslation } from 'react-i18next'
+import { useLanguage } from '../../context/LanguageContext'
 
 export function AdminUsers() {
+  const { t, i18n } = useTranslation()
+  const { language } = useLanguage()
   const [users, setUsers] = useState<Profile[]>([])
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
@@ -23,7 +27,8 @@ export function AdminUsers() {
     const { error } = await supabase.from('profiles').update({ role: newRole }).eq('id', user.id)
     if (!error) {
       setUsers(prev => prev.map(u => u.id === user.id ? { ...u, role: newRole } : u))
-      toast.success(`تم تغيير دور ${user.full_name || user.email} إلى ${newRole === 'admin' ? 'مدير' : 'عميل'}`, { style: { direction: 'rtl' } })
+      const roleName = newRole === 'admin' ? t('admin.admin', 'مدير') : t('admin.customer', 'عميل')
+      toast.success(t('admin.roleChanged', 'تم تغيير دور {{name}} إلى {{role}}', { name: user.full_name || user.email, role: roleName }), { style: { direction: i18n.language === 'ar' ? 'rtl' : 'ltr' } })
     }
   }
 
@@ -34,9 +39,9 @@ export function AdminUsers() {
   )
 
   return (
-    <div>
+    <div dir={language === 'ar' ? 'rtl' : 'ltr'}>
       <div className="flex items-center justify-between mb-6">
-        <h2 className="text-xl font-bold text-gray-800">المستخدمون ({users.length})</h2>
+        <h2 className="text-xl font-bold text-gray-800">{t('admin.users')} ({users.length})</h2>
       </div>
 
       <div className="bg-white rounded-2xl p-4 shadow-sm mb-4">
@@ -45,10 +50,10 @@ export function AdminUsers() {
             type="text"
             value={search}
             onChange={e => setSearch(e.target.value)}
-            placeholder="ابحث بالاسم أو البريد الإلكتروني..."
-            className="w-full border border-gray-200 rounded-xl pr-10 pl-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+            placeholder={t('admin.searchUsers', 'ابحث بالاسم أو البريد الإلكتروني...')}
+            className={`w-full border border-gray-200 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 ${language === 'ar' ? 'pl-4 pr-10' : 'pl-10 pr-4'}`}
           />
-          <Search size={16} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400" />
+          <Search size={16} className={`absolute top-1/2 -translate-y-1/2 text-gray-400 ${language === 'ar' ? 'right-3' : 'left-3'}`} />
         </div>
       </div>
 
@@ -58,18 +63,18 @@ export function AdminUsers() {
             {[1,2,3].map(i => <div key={i} className="h-16 bg-gray-100 rounded-xl animate-pulse" />)}
           </div>
         ) : filtered.length === 0 ? (
-          <div className="text-center py-12 text-gray-500">لا توجد نتائج</div>
+          <div className="text-center py-12 text-gray-500">{t('admin.noResults', 'لا توجد نتائج')}</div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead className="bg-gray-50">
-                <tr className="text-right text-sm text-gray-500">
-                  <th className="px-4 py-3 font-medium">المستخدم</th>
-                  <th className="px-4 py-3 font-medium hidden sm:table-cell">الهاتف</th>
-                  <th className="px-4 py-3 font-medium hidden md:table-cell">الولاية</th>
-                  <th className="px-4 py-3 font-medium">الدور</th>
-                  <th className="px-4 py-3 font-medium hidden md:table-cell">التاريخ</th>
-                  <th className="px-4 py-3 font-medium">إجراءات</th>
+                <tr className={`${language === 'ar' ? 'text-right' : 'text-left'} text-sm text-gray-500`}>
+                  <th className="px-4 py-3 font-medium">{t('admin.user', 'المستخدم')}</th>
+                  <th className="px-4 py-3 font-medium hidden sm:table-cell">{t('admin.phone', 'الهاتف')}</th>
+                  <th className="px-4 py-3 font-medium hidden md:table-cell">{t('admin.wilaya', 'الولاية')}</th>
+                  <th className="px-4 py-3 font-medium">{t('admin.role', 'الدور')}</th>
+                  <th className="px-4 py-3 font-medium hidden md:table-cell">{t('admin.date', 'التاريخ')}</th>
+                  <th className="px-4 py-3 font-medium">{t('admin.actions', 'إجراءات')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -92,11 +97,11 @@ export function AdminUsers() {
                       <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${
                         user.role === 'admin' ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-700'
                       }`}>
-                        {user.role === 'admin' ? '👑 مدير' : '👤 عميل'}
+                        {user.role === 'admin' ? `👑 ${t('admin.admin', 'مدير')}` : `👤 ${t('admin.customer', 'عميل')}`}
                       </span>
                     </td>
                     <td className="px-4 py-3 text-xs text-gray-500 hidden md:table-cell">
-                      {new Date(user.created_at).toLocaleDateString('ar-DZ')}
+                      {new Date(user.created_at).toLocaleDateString(language === 'fr' ? 'fr-FR' : 'ar-DZ')}
                     </td>
                     <td className="px-4 py-3">
                       <button
@@ -107,7 +112,7 @@ export function AdminUsers() {
                             : 'bg-blue-50 text-blue-600 md:hover:bg-blue-100'
                         }`}
                       >
-                        {user.role === 'admin' ? <><User size={12} /> تحويل لعميل</> : <><Shield size={12} /> ترقية لمدير</>}
+                        {user.role === 'admin' ? <><User size={12} /> {t('admin.makeCustomer', 'تحويل لعميل')}</> : <><Shield size={12} /> {t('admin.makeAdmin', 'ترقية لمدير')}</>}
                       </button>
                     </td>
                   </tr>

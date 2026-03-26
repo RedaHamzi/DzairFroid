@@ -4,8 +4,10 @@ import { supabase } from '../lib/supabase'
 import { Button } from '../components/ui/Button'
 import { Input, Textarea } from '../components/ui/Input'
 import toast from 'react-hot-toast'
+import { useTranslation } from 'react-i18next'
 
 export function ContactPage() {
+  const { t, i18n } = useTranslation()
   const [form, setForm] = useState({ name: '', email: '', phone: '', message: '' })
   const [loading, setLoading] = useState(false)
   const [errors, setErrors] = useState<Record<string, string>>({})
@@ -13,10 +15,10 @@ export function ContactPage() {
 
   const validate = () => {
     const e: Record<string, string> = {}
-    if (!form.name.trim()) e.name = 'الاسم مطلوب'
-    if (!form.email.trim()) e.email = 'البريد الإلكتروني مطلوب'
-    else if (!/\S+@\S+\.\S+/.test(form.email)) e.email = 'البريد غير صحيح'
-    if (!form.message.trim()) e.message = 'الرسالة مطلوبة'
+    if (!form.name.trim()) e.name = t('auth.nameRequired', 'الاسم مطلوب')
+    if (!form.email.trim()) e.email = t('auth.emailRequired', 'البريد الإلكتروني مطلوب')
+    else if (!/\S+@\S+\.\S+/.test(form.email)) e.email = t('auth.emailInvalid', 'البريد غير صحيح')
+    if (!form.message.trim()) e.message = t('contact.messageRequired', 'الرسالة مطلوبة')
     setErrors(e)
     return !Object.keys(e).length
   }
@@ -33,10 +35,10 @@ export function ContactPage() {
       status: 'unread'
     })
     if (error) {
-      toast.error('حدث خطأ، حاول مرة أخرى', { style: { direction: 'rtl' } })
+      toast.error(t('common.error', 'حدث خطأ، حاول مرة أخرى'), { style: { direction: i18n.language === 'ar' ? 'rtl' : 'ltr' } })
     } else {
       setSent(true)
-      toast.success('تم إرسال رسالتك بنجاح! سنتواصل معك قريباً 📧', { style: { direction: 'rtl' }, duration: 4000 })
+      toast.success(t('contact.success', 'تم إرسال رسالتك بنجاح! ✅'), { style: { direction: i18n.language === 'ar' ? 'rtl' : 'ltr' }, duration: 4000 })
     }
     setLoading(false)
   }
@@ -46,8 +48,8 @@ export function ContactPage() {
       {/* Header */}
       <div className="bg-gradient-to-br from-blue-700 to-blue-900 text-white py-12">
         <div className="max-w-4xl mx-auto px-4 text-center animate-slide-up">
-          <h1 className="text-3xl font-bold mb-2">اتصل بنا</h1>
-          <p className="text-blue-200">نحن هنا للمساعدة، تواصل معنا في أي وقت</p>
+          <h1 className="text-3xl font-bold mb-2">{t('contact.title')}</h1>
+          <p className="text-blue-200">{t('contact.subtitle')}</p>
         </div>
       </div>
 
@@ -56,13 +58,13 @@ export function ContactPage() {
           {/* Contact Info */}
           <div className="space-y-6">
             <div className="bg-white rounded-2xl p-6 shadow-sm animate-popup-sm">
-              <h2 className="font-bold text-gray-800 text-lg mb-4">معلومات التواصل</h2>
+              <h2 className="font-bold text-gray-800 text-lg mb-4">{t('contact.info', 'معلومات التواصل')}</h2>
               <div className="space-y-4">
                 {[
-                  { icon: <Phone size={20} className="text-blue-500" />, label: 'الهاتف', val: '+213 555 00 00 00', href: 'tel:+213555000000' },
-                  { icon: <Mail size={20} className="text-blue-500" />, label: 'البريد الإلكتروني', val: 'contact@dzfroid.com', href: 'mailto:contact@dzfroid.com' },
-                  { icon: <MapPin size={20} className="text-blue-500" />, label: 'الموقع', val: 'الجزائر العاصمة، الجزائر', href: null },
-                  { icon: <MessageCircle size={20} className="text-green-500" />, label: 'واتساب', val: '+213 555 00 00 00', href: 'https://wa.me/213555000000' },
+                  { icon: <Phone size={20} className="text-blue-500" />, label: t('contact.phone', 'الهاتف'), val: '+213 555 00 00 00', href: 'tel:+213555000000' },
+                  { icon: <Mail size={20} className="text-blue-500" />, label: t('contact.email', 'البريد الإلكتروني'), val: 'contact@dzfroid.com', href: 'mailto:contact@dzfroid.com' },
+                  { icon: <MapPin size={20} className="text-blue-500" />, label: t('contact.address', 'الموقع'), val: t('contact.addressText', 'الجزائر العاصمة، الجزائر'), href: null },
+                  { icon: <MessageCircle size={20} className="text-green-500" />, label: t('contact.whatsapp', 'واتساب'), val: '+213 555 00 00 00', href: 'https://wa.me/213555000000' },
                 ].map((item, i) => (
                   <div key={i} className="flex items-center gap-3">
                     {item.icon}
@@ -82,12 +84,12 @@ export function ContactPage() {
             <div className="bg-white rounded-2xl p-6 shadow-sm animate-popup-sm" style={{ animationDelay: '0.1s' }}>
               <div className="flex items-center gap-2 mb-3">
                 <Clock size={20} className="text-blue-500" />
-                <h3 className="font-bold text-gray-800">ساعات العمل</h3>
+                <h3 className="font-bold text-gray-800">{t('contact.workHours', 'ساعات العمل')}</h3>
               </div>
               <div className="space-y-2 text-sm">
                 {[
-                  { days: 'السبت - الخميس', hours: '8:00 - 18:00', active: true },
-                  { days: 'الجمعة', hours: 'مغلق', active: false },
+                  { days: t('contact.weekdays', 'السبت - الخميس'), hours: '8:00 - 18:00', active: true },
+                  { days: t('contact.friday', 'الجمعة'), hours: t('contact.closed', 'مغلق'), active: false },
                 ].map((item, i) => (
                   <div key={i} className="flex justify-between items-center">
                     <span className="text-gray-600">{item.days}</span>
@@ -105,29 +107,29 @@ export function ContactPage() {
             {sent ? (
               <div className="text-center py-8 animate-popup">
                 <div className="text-6xl mb-4">✅</div>
-                <h3 className="text-xl font-bold text-gray-800 mb-2">تم الإرسال!</h3>
-                <p className="text-gray-600 mb-6">شكراً لتواصلك معنا، سنرد عليك في أقرب وقت ممكن.</p>
+                <h3 className="text-xl font-bold text-gray-800 mb-2">{t('contact.sentTitle', 'تم الإرسال!')}</h3>
+                <p className="text-gray-600 mb-6">{t('contact.sentDesc', 'شكراً لتواصلك معنا، سنرد عليك في أقرب وقت ممكن.')}</p>
                 <button
                   onClick={() => { setSent(false); setForm({ name: '', email: '', phone: '', message: '' }) }}
                   className="text-blue-600 font-medium underline"
                 >
-                  إرسال رسالة أخرى
+                  {t('contact.sendAnother', 'إرسال رسالة أخرى')}
                 </button>
               </div>
             ) : (
               <>
-                <h2 className="font-bold text-gray-800 text-lg mb-5">أرسل لنا رسالة</h2>
+                <h2 className="font-bold text-gray-800 text-lg mb-5">{t('contact.sendUsMessage', 'أرسل لنا رسالة')}</h2>
                 <form onSubmit={handleSubmit} className="space-y-4">
                   <Input
-                    label="الاسم الكامل"
+                    label={t('contact.name', 'الاسم الكامل')}
                     value={form.name}
                     onChange={e => setForm(f => ({ ...f, name: e.target.value }))}
                     error={errors.name}
-                    placeholder="اسمك الكامل"
+                    placeholder={t('contact.namePlaceholder', 'اسمك الكامل')}
                     required
                   />
                   <Input
-                    label="البريد الإلكتروني"
+                    label={t('contact.email', 'البريد الإلكتروني')}
                     type="email"
                     value={form.email}
                     onChange={e => setForm(f => ({ ...f, email: e.target.value }))}
@@ -136,23 +138,23 @@ export function ContactPage() {
                     required
                   />
                   <Input
-                    label="رقم الهاتف (اختياري)"
+                    label={t('contact.phoneOptional', 'رقم الهاتف (اختياري)')}
                     value={form.phone}
                     onChange={e => setForm(f => ({ ...f, phone: e.target.value }))}
                     placeholder="0555 00 00 00"
                     type="tel"
                   />
                   <Textarea
-                    label="رسالتك"
+                    label={t('contact.message', 'رسالتك')}
                     value={form.message}
                     onChange={e => setForm(f => ({ ...f, message: e.target.value }))}
                     error={errors.message}
                     rows={4}
-                    placeholder="اكتب رسالتك هنا..."
+                    placeholder={t('contact.messagePlaceholder', 'اكتب رسالتك هنا...')}
                     required
                   />
                   <Button type="submit" loading={loading} size="lg" className="w-full">
-                    <Send size={18} /> إرسال الرسالة
+                    <Send size={18} /> {t('contact.send', 'إرسال الرسالة')}
                   </Button>
                 </form>
               </>

@@ -4,18 +4,22 @@ import {
   LayoutDashboard, Package, ShoppingCart, Users, Tag,
   MessageSquare, Menu, X, LogOut, ChevronLeft, BarChart2
 } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
+import { useLanguage } from '../../context/LanguageContext'
 import { useAuth } from '../../context/AuthContext'
 
 const navItems = [
-  { to: '/admin', icon: <LayoutDashboard size={20} />, label: 'الرئيسية', exact: true },
-  { to: '/admin/products', icon: <Package size={20} />, label: 'المنتجات' },
-  { to: '/admin/orders', icon: <ShoppingCart size={20} />, label: 'الطلبات' },
-  { to: '/admin/categories', icon: <Tag size={20} />, label: 'الأقسام' },
-  { to: '/admin/users', icon: <Users size={20} />, label: 'المستخدمون' },
-  { to: '/admin/contacts', icon: <MessageSquare size={20} />, label: 'الرسائل' },
+  { to: '/admin', icon: <LayoutDashboard size={20} />, labelKey: 'admin.dashboard', fallback: 'الرئيسية', exact: true },
+  { to: '/admin/products', icon: <Package size={20} />, labelKey: 'admin.products', fallback: 'المنتجات' },
+  { to: '/admin/orders', icon: <ShoppingCart size={20} />, labelKey: 'admin.orders', fallback: 'الطلبات' },
+  { to: '/admin/categories', icon: <Tag size={20} />, labelKey: 'admin.categories', fallback: 'الأقسام' },
+  { to: '/admin/users', icon: <Users size={20} />, labelKey: 'admin.users', fallback: 'المستخدمون' },
+  { to: '/admin/contacts', icon: <MessageSquare size={20} />, labelKey: 'admin.messages', fallback: 'الرسائل' },
 ]
 
 export function AdminLayout() {
+  const { t } = useTranslation()
+  const { language } = useLanguage()
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const { profile, signOut } = useAuth()
   const location = useLocation()
@@ -32,7 +36,7 @@ export function AdminLayout() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-100 flex">
+    <div className="min-h-screen bg-gray-100 flex" dir={language === 'ar' ? 'rtl' : 'ltr'}>
       {/* Sidebar */}
       <aside className={`
         fixed inset-y-0 right-0 z-50 w-64 bg-gray-900 text-white transform transition-transform duration-300 flex flex-col
@@ -46,7 +50,7 @@ export function AdminLayout() {
             </div>
             <div>
               <p className="font-bold text-white">DzFroid</p>
-              <p className="text-xs text-gray-400">لوحة الإدارة</p>
+              <p className="text-xs text-gray-400">{t('admin.controlPanel', 'لوحة الإدارة')}</p>
             </div>
           </Link>
           <button onClick={() => setSidebarOpen(false)} className="lg:hidden text-gray-400">
@@ -68,9 +72,9 @@ export function AdminLayout() {
               }`}
             >
               {item.icon}
-              <span className="font-medium">{item.label}</span>
+              <span className="font-medium">{t(item.labelKey, item.fallback)}</span>
               {isActive(item.to, item.exact) && (
-                <ChevronLeft size={16} className="mr-auto rotate-180" />
+                <ChevronLeft size={16} className={`ltr:ml-auto rtl:mr-auto transition-transform ${language === 'fr' ? '' : 'rotate-180'}`} />
               )}
             </Link>
           ))}
@@ -83,19 +87,19 @@ export function AdminLayout() {
               {profile?.full_name?.[0] || 'A'}
             </div>
             <div className="min-w-0">
-              <p className="text-sm font-medium text-white truncate">{profile?.full_name || 'المدير'}</p>
+              <p className="text-sm font-medium text-white truncate">{profile?.full_name || t('admin.manager', 'المدير')}</p>
               <p className="text-xs text-gray-400 truncate">{profile?.email}</p>
             </div>
           </div>
           <div className="flex gap-2">
             <Link to="/" className="flex-1 text-center text-xs text-gray-400 md:hover:text-white py-2 rounded-lg md:hover:bg-gray-800 transition-colors">
-              الموقع
+              {t('admin.website', 'الموقع')}
             </Link>
             <button
               onClick={handleSignOut}
               className="flex-1 flex items-center justify-center gap-1 text-xs text-red-400 md:hover:text-white py-2 rounded-lg md:hover:bg-red-600 transition-colors"
             >
-              <LogOut size={14} /> خروج
+              <LogOut size={14} /> {t('nav.logout', 'خروج')}
             </button>
           </div>
         </div>
@@ -117,11 +121,11 @@ export function AdminLayout() {
             <Menu size={22} />
           </button>
           <h1 className="font-bold text-gray-800 text-lg">
-            {navItems.find(n => isActive(n.to, n.exact))?.label || 'الإدارة'}
+            {navItems.find(n => isActive(n.to, n.exact)) ? t(navItems.find(n => isActive(n.to, n.exact))!.labelKey) : t('admin.management', 'الإدارة')}
           </h1>
-          <div className="mr-auto flex items-center gap-2">
+          <div className="ltr:ml-auto rtl:mr-auto flex items-center gap-2">
             <span className="text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full font-medium">
-              مدير
+              {t('admin.roleAdmin', 'مدير')}
             </span>
           </div>
         </header>

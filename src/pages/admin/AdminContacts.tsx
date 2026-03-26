@@ -4,6 +4,7 @@ import { supabase } from '../../lib/supabase'
 import type { Contact } from '../../types'
 import { Modal } from '../../components/ui/Modal'
 import toast from 'react-hot-toast'
+import { useTranslation } from 'react-i18next'
 
 const STATUS_LABELS = { unread: 'غير مقروء', read: 'مقروء', replied: 'تم الرد' }
 const STATUS_COLORS = {
@@ -13,9 +14,27 @@ const STATUS_COLORS = {
 }
 
 export function AdminContacts() {
+  const { t, i18n } = useTranslation()
   const [contacts, setContacts] = useState<Contact[]>([])
   const [loading, setLoading] = useState(true)
   const [selected, setSelected] = useState<Contact | null>(null)
+
+  const getStatusLabel = (status: string) => {
+    switch (status) {
+      case 'unread': return t('admin.unread', 'غير مقروء')
+      case 'read': return t('admin.read', 'مقروء')
+      case 'replied': return t('admin.replied', 'تم الرد')
+      default: return status
+    }
+  }
+
+  const formatWhatsAppNumber = (phone: string) => {
+    let cleaned = phone.replace(/\D/g, '')
+    if (cleaned.startsWith('0')) {
+      cleaned = '213' + cleaned.substring(1)
+    }
+    return cleaned
+  }
 
   useEffect(() => { fetchContacts() }, [])
 
@@ -29,34 +48,49 @@ export function AdminContacts() {
   const openContact = async (contact: Contact) => {
     setSelected(contact)
     if (contact.status === 'unread') {
-      await supabase.from('contacts').update({ status: 'read' }).eq('id', contact.id)
-      setContacts(prev => prev.map(c => c.id === contact.id ? { ...c, status: 'read' } : c))
+      try {
+        const { error } = await supabase.from('contacts').update({ status: 'read' }).eq('id', contact.id)
+        if (error) throw error
+        setContacts(prev => prev.map(c => c.id === contact.id ? { ...c, status: 'read' } : c))
+      } catch (err: any) {
+        toast.error(t('common.error'), { style: { direction: i18n.language === 'ar' ? 'rtl' : 'ltr' } })
+      }
     }
   }
 
   const markReplied = async (id: string) => {
-    await supabase.from('contacts').update({ status: 'replied' }).eq('id', id)
-    setContacts(prev => prev.map(c => c.id === id ? { ...c, status: 'replied' } : c))
-    if (selected?.id === id) setSelected(prev => prev ? { ...prev, status: 'replied' } : null)
-    toast.success('تم تغيير الحالة', { style: { direction: 'rtl' } })
+    try {
+      const { error } = await supabase.from('contacts').update({ status: 'replied' }).eq('id', id)
+      if (error) throw error
+      setContacts(prev => prev.map(c => c.id === id ? { ...c, status: 'replied' } : c))
+      if (selected?.id === id) setSelected(prev => prev ? { ...prev, status: 'replied' } : null)
+      toast.success(t('admin.success', 'تم تغيير الحالة'), { style: { direction: i18n.language === 'ar' ? 'rtl' : 'ltr' } })
+    } catch (err: any) {
+      toast.error(t('common.error'), { style: { direction: i18n.language === 'ar' ? 'rtl' : 'ltr' } })
+    }
   }
 
   const handleDelete = async (id: string) => {
-    if (!confirm('حذف هذه الرسالة؟')) return
-    await supabase.from('contacts').delete().eq('id', id)
-    setContacts(prev => prev.filter(c => c.id !== id))
-    if (selected?.id === id) setSelected(null)
-    toast.success('تم الحذف', { style: { direction: 'rtl' } })
+    if (!confirm(t('admin.confirmDelete', 'حذف هذه الرسالة؟'))) return
+    try {
+      const { error } = await supabase.from('contacts').delete().eq('id', id)
+      if (error) throw error
+      setContacts(prev => prev.filter(c => c.id !== id))
+      if (selected?.id === id) setSelected(null)
+      toast.success(t('admin.success', 'تم الحذف'), { style: { direction: i18n.language === 'ar' ? 'rtl' : 'ltr' } })
+    } catch (err: any) {
+      toast.error(t('common.error'), { style: { direction: i18n.language === 'ar' ? 'rtl' : 'ltr' } })
+    }
   }
 
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
         <h2 className="text-xl font-bold text-gray-800">
-          الرسائل ({contacts.length})
+          {t('admin.messages')} ({contacts.length})
           {contacts.filter(c => c.status === 'unread').length > 0 && (
-            <span className="mr-2 bg-red-500 text-white text-xs px-2 py-0.5 rounded-full">
-              {contacts.filter(c => c.status === 'unread').length} جديد
+            <span className="mr-2 rtl:mr-2 ltr:ml-2 bg-red-500 text-white text-xs px-2 py-0.5 rounded-full">
+              {contacts.filter(c => c.status === 'unread').length} {t('common.new', 'جديد')}
             </span>
           )}
         </h2>
@@ -70,7 +104,7 @@ export function AdminContacts() {
         ) : contacts.length === 0 ? (
           <div className="text-center py-12">
             <MessageSquare size={48} className="mx-auto text-gray-300 mb-3" />
-            <p className="text-gray-500">لا توجد رسائل</p>
+            <p className="text-gray-500">{t('common.noData', 'لا توجد رسائل')}</p>
           </div>
         ) : (
           <div className="divide-y divide-gray-50">
@@ -101,9 +135,9 @@ export function AdminContacts() {
                 </div>
                 <div className="shrink-0 text-right">
                   <span className={`text-xs px-2 py-0.5 rounded-full ${STATUS_COLORS[contact.status]}`}>
-                    {STATUS_LABELS[contact.status]}
+                    {getStatusLabel(contact.status)}
                   </span>
-                  <p className="text-xs text-gray-400 mt-1">{new Date(contact.created_at).toLocaleDateString('ar-DZ')}</p>
+                  <p className="text-xs text-gray-400 mt-1">{new Date(contact.created_at).toLocaleDateString(i18n.language === 'fr' ? 'fr-FR' : 'ar-DZ')}</p>
                 </div>
                 <div className="flex gap-1 shrink-0" onClick={e => e.stopPropagation()}>
                   <button onClick={() => openContact(contact)} className="p-2 text-blue-500 md:hover:bg-blue-50 rounded-lg active:scale-95">
@@ -120,7 +154,7 @@ export function AdminContacts() {
       </div>
 
       {selected && (
-        <Modal isOpen={true} onClose={() => setSelected(null)} title="تفاصيل الرسالة">
+        <Modal isOpen={true} onClose={() => setSelected(null)} title={t('admin.messageDetails', 'تفاصيل الرسالة')}>
           <div className="p-6 space-y-4">
             <div className="flex items-start gap-3">
               <div className="w-12 h-12 bg-blue-600 rounded-full flex items-center justify-center text-white font-bold text-lg shrink-0">
@@ -132,7 +166,7 @@ export function AdminContacts() {
                   <a href={`mailto:${selected.email}`} className="text-blue-600 md:hover:underline">{selected.email}</a>
                   {selected.phone && <a href={`tel:${selected.phone}`} className="text-blue-600 md:hover:underline">{selected.phone}</a>}
                 </div>
-                <p className="text-xs text-gray-400 mt-1">{new Date(selected.created_at).toLocaleString('ar-DZ')}</p>
+                <p className="text-xs text-gray-400 mt-1">{new Date(selected.created_at).toLocaleString(i18n.language === 'fr' ? 'fr-FR' : 'ar-DZ')}</p>
               </div>
             </div>
             <div className="bg-gray-50 rounded-xl p-4">
@@ -140,20 +174,20 @@ export function AdminContacts() {
             </div>
             <div className="flex gap-3">
               <a
-                href={`mailto:${selected.email}?subject=رد على رسالتك`}
+                href={`mailto:${selected.email}?subject=${t('admin.replySubject', 'رد على رسالتك')}`}
                 onClick={() => markReplied(selected.id)}
                 className="flex-1 bg-blue-600 text-white px-4 py-2.5 rounded-lg font-medium text-center text-sm active:scale-95 transition-all"
               >
-                رد عبر البريد
+                {t('admin.replyEmail', 'رد عبر البريد')}
               </a>
               {selected.phone && (
                 <a
-                  href={`https://wa.me/${selected.phone}`}
+                  href={`https://wa.me/${formatWhatsAppNumber(selected.phone)}`}
                   target="_blank"
                   rel="noopener"
                   className="flex-1 bg-green-600 text-white px-4 py-2.5 rounded-lg font-medium text-center text-sm active:scale-95 transition-all"
                 >
-                  واتساب
+                  {t('admin.whatsapp', 'واتساب')}
                 </a>
               )}
               {selected.status !== 'replied' && (
@@ -161,7 +195,7 @@ export function AdminContacts() {
                   onClick={() => markReplied(selected.id)}
                   className="px-4 py-2.5 border border-gray-200 rounded-lg text-sm text-gray-600 active:scale-95 transition-all"
                 >
-                  تم الرد
+                  {t('admin.replied', 'تم الرد')}
                 </button>
               )}
             </div>
