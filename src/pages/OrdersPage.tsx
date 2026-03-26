@@ -7,6 +7,7 @@ import { ORDER_STATUS_LABELS, ORDER_STATUS_COLORS } from '../types'
 import type { Order } from '../types'
 import { Modal } from '../components/ui/Modal'
 import { useTranslation } from 'react-i18next'
+import toast from 'react-hot-toast'
 
 export function OrdersPage() {
   const { t, i18n } = useTranslation()
@@ -39,6 +40,30 @@ export function OrdersPage() {
       case 'delivered': return t('orders.status_delivered', 'تم التوصيل')
       case 'cancelled': return t('orders.status_cancelled', 'ملغي')
       default: return status
+    }
+  }
+
+  const cancelOrder = async (orderId: string) => {
+    try {
+      setLoading(true)
+      const { error } = await supabase
+        .from('orders')
+        .update({ status: 'cancelled' })
+        .eq('id', orderId)
+        .eq('user_id', user!.id)
+
+      if (error) throw error
+
+      toast.success(t('orders.cancelSuccess', i18n.language === 'fr' ? 'Commande annulée avec succès' : 'تم إلغاء الطلب بنجاح'))
+      setOrders(prev => prev.map(o => o.id === orderId ? { ...o, status: 'cancelled' } : o))
+      if (selectedOrder?.id === orderId) {
+        setSelectedOrder({ ...selectedOrder, status: 'cancelled' })
+      }
+    } catch (err) {
+      toast.error(t('common.error'))
+      console.error(err)
+    } finally {
+      setLoading(false)
     }
   }
 
@@ -144,9 +169,21 @@ export function OrdersPage() {
               </div>
             </div>
 
-            <div className="border-t border-gray-100 pt-4 flex justify-between items-center">
-              <span className="font-bold text-gray-800">{t('cart.total')}:</span>
-              <span className="font-bold text-2xl text-blue-700">{selectedOrder.total.toLocaleString(i18n.language === 'fr' ? 'fr-FR' : 'ar-DZ')} {t('common.da')}</span>
+            <div className="border-t border-gray-100 pt-4 flex justify-between items-center mt-4">
+              <div>
+                {selectedOrder.status === 'pending' && (
+                  <button
+                    onClick={() => cancelOrder(selectedOrder.id)}
+                    className="text-red-600 text-sm font-medium px-4 py-2 border border-red-200 rounded-lg md:hover:bg-red-50 transition-colors"
+                  >
+                    {t('orders.cancelOrder', i18n.language === 'fr' ? 'Annuler la commande' : 'إلغاء الطلب')}
+                  </button>
+                )}
+              </div>
+              <div className="flex items-center gap-3">
+                <span className="font-bold text-gray-800">{t('cart.total')}:</span>
+                <span className="font-bold text-2xl text-blue-700">{selectedOrder.total.toLocaleString(i18n.language === 'fr' ? 'fr-FR' : 'ar-DZ')} {t('common.da')}</span>
+              </div>
             </div>
           </div>
         </Modal>

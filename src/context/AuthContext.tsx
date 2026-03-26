@@ -155,6 +155,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }
 
   const signOut = async () => {
+    localStorage.removeItem('dzairfroid_cart')
     setProfile(null)
     setUser(null)
     setSession(null)

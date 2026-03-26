@@ -36,10 +36,6 @@ export function ProductCard({ product, onQuickView }: ProductCardProps) {
     e.preventDefault()
     e.stopPropagation()
     if (product.stock === 0) return
-    if (!user) {
-      navigate('/login', { state: { from: location } })
-      return
-    }
     addToCart(product)
     setAddedAnim(true)
     setTimeout(() => setAddedAnim(false), 600)

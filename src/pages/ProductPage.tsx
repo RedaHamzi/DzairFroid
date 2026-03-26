@@ -70,10 +70,6 @@ export function ProductPage() {
 
   const handleAddToCart = () => {
     if (!product) return
-    if (!user) {
-      navigate('/login', { state: { from: location } })
-      return
-    }
     addToCart(product, quantity)
     setAdded(true)
     setTimeout(() => setAdded(false), 2000)

@@ -1,5 +1,7 @@
 import React, { useState } from 'react'
 import { Phone, Mail, MapPin, Clock, MessageCircle, Send } from 'lucide-react'
+import { useLanguage } from '../context/LanguageContext'
+import { CONTACT_INFO } from '../lib/constants'
 import { supabase } from '../lib/supabase'
 import { Button } from '../components/ui/Button'
 import { Input, Textarea } from '../components/ui/Input'
@@ -8,6 +10,7 @@ import { useTranslation } from 'react-i18next'
 
 export function ContactPage() {
   const { t, i18n } = useTranslation()
+  const { language } = useLanguage()
   const [form, setForm] = useState({ name: '', email: '', phone: '', message: '' })
   const [loading, setLoading] = useState(false)
   const [errors, setErrors] = useState<Record<string, string>>({})
@@ -61,10 +64,10 @@ export function ContactPage() {
               <h2 className="font-bold text-gray-800 text-lg mb-4">{t('contact.info', 'معلومات التواصل')}</h2>
               <div className="space-y-4">
                 {[
-                  { icon: <Phone size={20} className="text-blue-500" />, label: t('contact.phone', 'الهاتف'), val: '+213 555 00 00 00', href: 'tel:+213555000000' },
-                  { icon: <Mail size={20} className="text-blue-500" />, label: t('contact.email', 'البريد الإلكتروني'), val: 'contact@dzairfroid.com', href: 'mailto:contact@dzairfroid.com' },
-                  { icon: <MapPin size={20} className="text-blue-500" />, label: t('contact.address', 'الموقع'), val: t('contact.addressText', 'الجزائر العاصمة، الجزائر'), href: null },
-                  { icon: <MessageCircle size={20} className="text-green-500" />, label: t('contact.whatsapp', 'واتساب'), val: '+213 555 00 00 00', href: 'https://wa.me/213555000000' },
+                  { icon: <Phone size={20} className="text-blue-500" />, label: t('contact.phone', 'الهاتف'), val: CONTACT_INFO.phone, href: CONTACT_INFO.phoneLink },
+                  { icon: <Mail size={20} className="text-blue-500" />, label: t('contact.email', 'البريد الإلكتروني'), val: CONTACT_INFO.email, href: CONTACT_INFO.emailLink },
+                  { icon: <MapPin size={20} className="text-blue-500" />, label: t('contact.address', 'الموقع'), val: language === 'fr' ? CONTACT_INFO.address.fr : CONTACT_INFO.address.ar, href: null },
+                  { icon: <MessageCircle size={20} className="text-green-500" />, label: t('contact.whatsapp', 'واتساب'), val: CONTACT_INFO.whatsapp, href: CONTACT_INFO.whatsappLink },
                 ].map((item, i) => (
                   <div key={i} className="flex items-center gap-3">
                     {item.icon}

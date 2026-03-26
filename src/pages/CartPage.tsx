@@ -190,7 +190,13 @@ export function CartPage() {
                 </div>
                 <p className="text-xs text-green-600 mt-1">🚚 {t('cart.shipping')} {t('cart.free')}</p>
               </div>
-              <Button onClick={() => setShowCheckout(true)} size="lg" className="w-full mb-3">
+              <Button onClick={() => {
+                if (!user) {
+                  navigate('/login', { state: { from: '/cart' } })
+                  return
+                }
+                setShowCheckout(true)
+              }} size="lg" className="w-full mb-3">
                 {t('cart.checkout')}
               </Button>
               <Link to="/shop" className="block text-center text-blue-600 text-sm md:hover:underline">
