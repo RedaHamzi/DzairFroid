@@ -17,13 +17,13 @@ const CartContext = createContext<CartContextType | undefined>(undefined)
 export function CartProvider({ children }: { children: React.ReactNode }) {
   const [items, setItems] = useState<CartItem[]>(() => {
     try {
-      const saved = localStorage.getItem('dzfroid_cart')
+      const saved = localStorage.getItem('dzairfroid_cart')
       return saved ? JSON.parse(saved) : []
     } catch { return [] }
   })
 
   useEffect(() => {
-    localStorage.setItem('dzfroid_cart', JSON.stringify(items))
+    localStorage.setItem('dzairfroid_cart', JSON.stringify(items))
   }, [items])
 
   const addToCart = (product: Product, quantity = 1) => {

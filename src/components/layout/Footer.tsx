@@ -19,7 +19,7 @@ export function Footer() {
                 <span className="text-white font-bold text-lg">DZ</span>
               </div>
               <div>
-                <div className="text-white font-bold text-lg">DzFroid</div>
+                <div className="text-white font-bold text-lg">DzairFroid</div>
                 <div className="text-xs text-gray-400">
                   {language === 'fr' ? 'Pièces Froid & Clim' : 'متجر التبريد والتكييف'}
                 </div>
@@ -110,7 +110,7 @@ export function Footer() {
               </li>
               <li className="flex items-center gap-3 text-sm text-gray-400">
                 <Mail size={16} className="text-blue-400 shrink-0" />
-                <span>contact@dzfroid.com</span>
+                <span>contact@dzairfroid.com</span>
               </li>
               <li className="flex items-start gap-3 text-sm text-gray-400">
                 <MapPin size={16} className="text-blue-400 shrink-0 mt-0.5" />
@@ -130,7 +130,7 @@ export function Footer() {
 
         {/* Bottom */}
         <div className="mt-10 pt-6 border-t border-gray-800 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <p className="text-gray-500 text-sm">© 2025 DzFroid. {t('footer.rights')}.</p>
+          <p className="text-gray-500 text-sm">© 2025 DzairFroid. {t('footer.rights')}.</p>
           <div className="flex gap-4 text-xs text-gray-500">
             <span className="cursor-pointer transition-colors">
               {language === 'fr' ? 'Politique de confidentialité' : 'سياسة الخصوصية'}

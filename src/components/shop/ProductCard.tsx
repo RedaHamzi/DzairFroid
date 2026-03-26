@@ -1,10 +1,11 @@
 import React, { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { ShoppingCart, Eye, Star } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useLanguage } from '../../context/LanguageContext'
 import type { Product } from '../../types'
 import { useCart } from '../../context/CartContext'
+import { useAuth } from '../../context/AuthContext'
 import toast from 'react-hot-toast'
 
 interface ProductCardProps {
@@ -26,12 +27,19 @@ export function ProductCard({ product, onQuickView }: ProductCardProps) {
   const { t } = useTranslation()
   const { language } = useLanguage()
   const { addToCart, isInCart } = useCart()
+  const { user } = useAuth()
+  const navigate = useNavigate()
+  const location = useLocation()
   const [addedAnim, setAddedAnim] = useState(false)
 
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault()
     e.stopPropagation()
     if (product.stock === 0) return
+    if (!user) {
+      navigate('/login', { state: { from: location } })
+      return
+    }
     addToCart(product)
     setAddedAnim(true)
     setTimeout(() => setAddedAnim(false), 600)

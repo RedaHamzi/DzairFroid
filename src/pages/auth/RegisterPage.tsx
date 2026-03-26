@@ -65,7 +65,7 @@ export function RegisterPage() {
               </div>
             </Link>
             <h1 className="text-2xl font-bold text-gray-800">{t('auth.registerWith')}</h1>
-            <p className="text-gray-500 mt-1 text-sm">DzFroid</p>
+            <p className="text-gray-500 mt-1 text-sm">DzairFroid</p>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4">
@@ -111,10 +111,10 @@ export function RegisterPage() {
               <button
                 type="button"
                 onClick={() => setShowPass(!showPass)}
-                className="absolute end-3 top-[2.1rem] text-gray-400 md:hover:text-gray-600 transition-colors"
+                className="absolute end-3 top-[28px] bottom-0 flex items-center justify-center text-gray-400 md:hover:text-gray-600 transition-colors"
                 tabIndex={-1}
               >
-                {showPass ? <EyeOff size={16} /> : <Eye size={16} />}
+                {showPass ? <EyeOff size={20} /> : <Eye size={20} />}
               </button>
             </div>
             <Input

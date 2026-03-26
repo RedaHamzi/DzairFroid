@@ -4,8 +4,12 @@ import { supabase } from '../../lib/supabase'
 import { ORDER_STATUS_LABELS, ORDER_STATUS_COLORS } from '../../types'
 import type { Order } from '../../types'
 import { Link } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
+import { useLanguage } from '../../context/LanguageContext'
 
 export function AdminDashboard() {
+  const { t } = useTranslation()
+  const { language } = useLanguage()
   const [stats, setStats] = useState({ products: 0, orders: 0, users: 0, messages: 0, revenue: 0 })
   const [recentOrders, setRecentOrders] = useState<Order[]>([])
   const [loading, setLoading] = useState(true)
@@ -44,18 +48,18 @@ export function AdminDashboard() {
   }
 
   const statCards = [
-    { label: 'المنتجات', value: stats.products, icon: <Package size={22} />, color: 'bg-blue-500', link: '/admin/products' },
-    { label: 'الطلبات', value: stats.orders, icon: <ShoppingCart size={22} />, color: 'bg-green-500', link: '/admin/orders' },
-    { label: 'المستخدمون', value: stats.users, icon: <Users size={22} />, color: 'bg-purple-500', link: '/admin/users' },
-    { label: 'رسائل جديدة', value: stats.messages, icon: <MessageSquare size={22} />, color: 'bg-orange-500', link: '/admin/contacts' },
-    { label: 'الإيرادات (دج)', value: stats.revenue.toLocaleString('ar-DZ'), icon: <TrendingUp size={22} />, color: 'bg-emerald-500', link: '/admin/orders' },
+    { label: t('admin.products'), value: stats.products, icon: <Package size={22} />, color: 'bg-blue-500', link: '/admin/products' },
+    { label: t('admin.orders'), value: stats.orders, icon: <ShoppingCart size={22} />, color: 'bg-green-500', link: '/admin/orders' },
+    { label: t('admin.users'), value: stats.users, icon: <Users size={22} />, color: 'bg-purple-500', link: '/admin/users' },
+    { label: t('admin.newMessages'), value: stats.messages, icon: <MessageSquare size={22} />, color: 'bg-orange-500', link: '/admin/contacts' },
+    { label: t('admin.revenueDzd'), value: stats.revenue.toLocaleString(language === 'fr' ? 'fr-FR' : 'ar-DZ'), icon: <TrendingUp size={22} />, color: 'bg-emerald-500', link: '/admin/orders' },
   ]
 
   return (
-    <div>
+    <div dir={language === 'ar' ? 'rtl' : 'ltr'}>
       <div className="mb-6">
-        <h2 className="text-xl font-bold text-gray-800">مرحباً بك في لوحة الإدارة 👋</h2>
-        <p className="text-gray-500 text-sm mt-1">إليك ملخص أعمالك اليوم</p>
+        <h2 className="text-xl font-bold text-gray-800">{t('admin.welcomeAdmin')} 👋</h2>
+        <p className="text-gray-500 text-sm mt-1">{t('admin.adminSummary')}</p>
       </div>
 
       {/* Stats */}
@@ -80,9 +84,9 @@ export function AdminDashboard() {
       <div className="bg-white rounded-2xl shadow-sm p-6 border border-gray-100">
         <div className="flex items-center justify-between mb-5">
           <h3 className="font-bold text-gray-800 flex items-center gap-2">
-            <Clock size={18} className="text-blue-500" /> آخر الطلبات
+            <Clock size={18} className="text-blue-500" /> {t('admin.recentOrders')}
           </h3>
-          <Link to="/admin/orders" className="text-blue-600 text-sm md:hover:underline">عرض الكل</Link>
+          <Link to="/admin/orders" className="text-blue-600 text-sm md:hover:underline">{t('common.viewAll')}</Link>
         </div>
 
         {loading ? (
@@ -94,18 +98,18 @@ export function AdminDashboard() {
         ) : recentOrders.length === 0 ? (
           <div className="text-center py-8 text-gray-500">
             <ShoppingCart size={40} className="mx-auto mb-2 text-gray-300" />
-            لا توجد طلبات بعد
+            {t('admin.noOrdersYet')}
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead>
-                <tr className="text-right text-sm text-gray-500 border-b border-gray-100">
-                  <th className="pb-3 font-medium">رقم الطلب</th>
-                  <th className="pb-3 font-medium">العميل</th>
-                  <th className="pb-3 font-medium">المبلغ</th>
-                  <th className="pb-3 font-medium">الحالة</th>
-                  <th className="pb-3 font-medium">التاريخ</th>
+                <tr className={`${language === 'ar' ? 'text-right' : 'text-left'} text-sm text-gray-500 border-b border-gray-100`}>
+                  <th className="pb-3 font-medium">{t('admin.orderNumber')}</th>
+                  <th className="pb-3 font-medium">{t('admin.customer')}</th>
+                  <th className="pb-3 font-medium">{t('admin.amount')}</th>
+                  <th className="pb-3 font-medium">{t('admin.status')}</th>
+                  <th className="pb-3 font-medium">{t('admin.date')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -113,13 +117,13 @@ export function AdminDashboard() {
                   <tr key={order.id} className="border-b border-gray-50 text-sm">
                     <td className="py-3 font-mono text-xs text-gray-500">#{order.id.slice(-8).toUpperCase()}</td>
                     <td className="py-3 font-medium text-gray-700">{order.customer_name}</td>
-                    <td className="py-3 font-bold text-blue-700">{order.total.toLocaleString('ar-DZ')} دج</td>
+                    <td className="py-3 font-bold text-blue-700">{order.total.toLocaleString(language === 'fr' ? 'fr-FR' : 'ar-DZ')} {t('common.da')}</td>
                     <td className="py-3">
                       <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${ORDER_STATUS_COLORS[order.status]}`}>
-                        {ORDER_STATUS_LABELS[order.status]}
+                        {t(`order.status.${order.status}`, (ORDER_STATUS_LABELS as any)[order.status]) as string}
                       </span>
                     </td>
-                    <td className="py-3 text-gray-500 text-xs">{new Date(order.created_at).toLocaleDateString('ar-DZ')}</td>
+                    <td className="py-3 text-gray-500 text-xs">{new Date(order.created_at).toLocaleDateString(language === 'fr' ? 'fr-FR' : 'ar-DZ')}</td>
                   </tr>
                 ))}
               </tbody>

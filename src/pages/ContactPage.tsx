@@ -62,7 +62,7 @@ export function ContactPage() {
               <div className="space-y-4">
                 {[
                   { icon: <Phone size={20} className="text-blue-500" />, label: t('contact.phone', 'الهاتف'), val: '+213 555 00 00 00', href: 'tel:+213555000000' },
-                  { icon: <Mail size={20} className="text-blue-500" />, label: t('contact.email', 'البريد الإلكتروني'), val: 'contact@dzfroid.com', href: 'mailto:contact@dzfroid.com' },
+                  { icon: <Mail size={20} className="text-blue-500" />, label: t('contact.email', 'البريد الإلكتروني'), val: 'contact@dzairfroid.com', href: 'mailto:contact@dzairfroid.com' },
                   { icon: <MapPin size={20} className="text-blue-500" />, label: t('contact.address', 'الموقع'), val: t('contact.addressText', 'الجزائر العاصمة، الجزائر'), href: null },
                   { icon: <MessageCircle size={20} className="text-green-500" />, label: t('contact.whatsapp', 'واتساب'), val: '+213 555 00 00 00', href: 'https://wa.me/213555000000' },
                 ].map((item, i) => (

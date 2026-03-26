@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from 'react'
-import { useParams, Link, useNavigate } from 'react-router-dom'
+import { useParams, Link, useNavigate, useLocation } from 'react-router-dom'
 import { ShoppingCart, Plus, Minus, Star, ArrowLeft, Check, Truck, Shield } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useLanguage } from '../context/LanguageContext'
 import { supabase } from '../lib/supabase'
 import type { Product } from '../types'
 import { useCart } from '../context/CartContext'
+import { useAuth } from '../context/AuthContext'
 import { ProductCard } from '../components/shop/ProductCard'
 import { Button } from '../components/ui/Button'
 import type { Category } from '../types'
@@ -19,8 +20,10 @@ function getImageSrc(url: string | undefined | null, productName: string): strin
 export function ProductPage() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
+  const location = useLocation()
   const { t } = useTranslation()
   const { language } = useLanguage()
+  const { user } = useAuth()
   const [product, setProduct] = useState<Product | null>(null)
   const [related, setRelated] = useState<Product[]>([])
   const [loading, setLoading] = useState(true)
@@ -67,6 +70,10 @@ export function ProductPage() {
 
   const handleAddToCart = () => {
     if (!product) return
+    if (!user) {
+      navigate('/login', { state: { from: location } })
+      return
+    }
     addToCart(product, quantity)
     setAdded(true)
     setTimeout(() => setAdded(false), 2000)
@@ -79,6 +86,10 @@ export function ProductPage() {
 
   const handleBuyNow = () => {
     if (!product) return
+    if (!user) {
+      navigate('/login', { state: { from: location } })
+      return
+    }
     addToCart(product, quantity)
     navigate('/cart')
   }

@@ -15,7 +15,7 @@ const LanguageContext = createContext<LanguageContextType | undefined>(undefined
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const { i18n } = useTranslation()
   const [language, setLanguageState] = useState<Language>(
-    (localStorage.getItem('dzfroid_language') as Language) || 'ar'
+    (localStorage.getItem('dzairfroid_language') as Language) || 'ar'
   )
 
   const isRTL = language === 'ar'
@@ -24,13 +24,13 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const setLanguage = (lang: Language) => {
     setLanguageState(lang)
     i18n.changeLanguage(lang)
-    localStorage.setItem('dzfroid_language', lang)
+    localStorage.setItem('dzairfroid_language', lang)
     document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr'
     document.documentElement.lang = lang
   }
 
   useEffect(() => {
-    const savedLang = (localStorage.getItem('dzfroid_language') as Language) || 'ar'
+    const savedLang = (localStorage.getItem('dzairfroid_language') as Language) || 'ar'
     setLanguageState(savedLang)
     i18n.changeLanguage(savedLang)
     document.documentElement.dir = savedLang === 'ar' ? 'rtl' : 'ltr'

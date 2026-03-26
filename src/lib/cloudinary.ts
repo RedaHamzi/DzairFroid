@@ -1,12 +1,12 @@
 // Cloudinary configuration
-export const CLOUDINARY_CLOUD_NAME = 'dzfroid'
-export const CLOUDINARY_UPLOAD_PRESET = 'dzfroid_products'
+export const CLOUDINARY_CLOUD_NAME = 'dzairfroid'
+export const CLOUDINARY_UPLOAD_PRESET = 'dzairfroid_products'
 
 export const uploadToCloudinary = async (file: File, folder = 'products'): Promise<string> => {
   const formData = new FormData()
   formData.append('file', file)
   formData.append('upload_preset', CLOUDINARY_UPLOAD_PRESET)
-  formData.append('folder', `dzfroid/${folder}`)
+  formData.append('folder', `dzairfroid/${folder}`)
 
   const response = await fetch(
     `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`,

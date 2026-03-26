@@ -97,7 +97,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
 
       if (session?.user) {
-        setLoading(true)
+        if (!profile || event === 'SIGNED_IN') setLoading(true)
         await fetchProfile(session.user.id)
         if (mounted) setLoading(false)
       } else {

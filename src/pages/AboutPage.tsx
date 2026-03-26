@@ -11,7 +11,7 @@ export function AboutPage() {
           <div className="inline-flex items-center gap-2 bg-white/20 rounded-full px-4 py-1 text-sm mb-4">
             من نحن
           </div>
-          <h1 className="text-3xl md:text-5xl font-bold mb-4">DzFroid</h1>
+          <h1 className="text-3xl md:text-5xl font-bold mb-4">DzairFroid</h1>
           <p className="text-xl text-blue-200 mb-4">متجركم الأول في الجزائر</p>
           <p className="text-blue-100 max-w-2xl mx-auto leading-relaxed">
             نحن متخصصون في بيع قطع غيار التبريد والتكييف وأدوات الإصلاح المنزلي في جميع أنحاء الجزائر.
@@ -46,7 +46,7 @@ export function AboutPage() {
           <h2 className="text-2xl font-bold text-gray-800 mb-6 text-center">قصتنا</h2>
           <div className="bg-white rounded-2xl p-8 shadow-sm space-y-4 text-gray-600 leading-relaxed">
             <p>
-              بدأت رحلة DzFroid من شغف حقيقي بخدمة التقنيين والمهندسين الجزائريين الذين كانوا يعانون من صعوبة إيجاد قطع الغيار الأصلية والأدوات المتخصصة.
+              بدأت رحلة DzairFroid من شغف حقيقي بخدمة التقنيين والمهندسين الجزائريين الذين كانوا يعانون من صعوبة إيجاد قطع الغيار الأصلية والأدوات المتخصصة.
             </p>
             <p>
               اليوم، أصبحنا المتجر المرجعي لكل من يبحث عن قطع غيار التبريد والتكييف، والثلاجات، وآلات الغسيل، وغيرها من الأجهزة المنزلية، مع ضمان الجودة والأصالة في كل منتج.

@@ -82,7 +82,7 @@ export function Navbar() {
                 <span className="text-white font-bold text-lg">DZ</span>
               </div>
               <div className="hidden sm:block">
-                <div className="font-bold text-lg text-blue-700 leading-tight">DzFroid</div>
+                <div className="font-bold text-lg text-blue-700 leading-tight">DzairFroid</div>
                 <div className="text-xs text-gray-500">
                   {t('nav.logoDesc', language === 'fr' ? 'Pièces Froid & Clim' : 'متجر التبريد والتكييف')}
                 </div>

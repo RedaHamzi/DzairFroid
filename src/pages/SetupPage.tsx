@@ -61,7 +61,7 @@ export function SetupPage() {
           <Database size={32} className="text-blue-600" />
           <div>
             <h1 className="text-2xl font-bold text-gray-800">{t('setup.title', 'إعداد قاعدة البيانات')}</h1>
-            <p className="text-gray-500 text-sm">DzFroid - Database Setup</p>
+            <p className="text-gray-500 text-sm">DzairFroid - Database Setup</p>
           </div>
         </div>
 

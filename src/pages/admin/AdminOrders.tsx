@@ -163,23 +163,23 @@ export function AdminOrders() {
             </div>
 
             <div>
-              <h4 className="font-bold text-gray-700 mb-3">المنتجات</h4>
+              <h4 className="font-bold text-gray-700 mb-3">{t('admin.products', 'المنتجات')}</h4>
               <div className="space-y-2">
                 {(selectedOrder as any).order_items?.map((item: any) => (
                   <div key={item.id} className="flex justify-between items-center p-3 bg-gray-50 rounded-lg text-sm">
                     <div>
                       <p className="font-medium">{item.product_name}</p>
-                      <p className="text-xs text-gray-500">× {item.quantity} | {item.price.toLocaleString('ar-DZ')} دج/قطعة</p>
+                      <p className="text-xs text-gray-500">× {item.quantity} | {item.price.toLocaleString(language === 'fr' ? 'fr-FR' : 'ar-DZ')} {t('common.da')}/{t('cart.item', 'قطعة')}</p>
                     </div>
-                    <p className="font-bold text-blue-700">{(item.price * item.quantity).toLocaleString('ar-DZ')} دج</p>
+                    <p className="font-bold text-blue-700">{(item.price * item.quantity).toLocaleString(language === 'fr' ? 'fr-FR' : 'ar-DZ')} {t('common.da')}</p>
                   </div>
                 ))}
               </div>
             </div>
 
             <div className="border-t pt-4 flex justify-between items-center">
-              <span className="font-bold">الإجمالي:</span>
-              <span className="font-bold text-2xl text-blue-700">{selectedOrder.total.toLocaleString('ar-DZ')} دج</span>
+              <span className="font-bold">{t('cart.total', 'الإجمالي')}:</span>
+              <span className="font-bold text-2xl text-blue-700">{selectedOrder.total.toLocaleString(language === 'fr' ? 'fr-FR' : 'ar-DZ')} {t('common.da')}</span>
             </div>
 
             <div>

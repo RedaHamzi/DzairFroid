@@ -51,7 +51,7 @@ export function AdminLayout() {
               <span className="text-white font-bold">DZ</span>
             </div>
             <div>
-              <p className="font-bold text-white">DzFroid</p>
+              <p className="font-bold text-white">DzairFroid</p>
               <p className="text-xs text-gray-400">{t('admin.controlPanel', 'لوحة الإدارة')}</p>
             </div>
           </Link>
