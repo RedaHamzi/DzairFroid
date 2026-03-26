@@ -1,0 +1,314 @@
+import React, { useEffect, useState } from 'react'
+import { Plus, Edit, Trash2, Search, Package, Upload, X } from 'lucide-react'
+import { supabase } from '../../lib/supabase'
+import type { Product, Category } from '../../types'
+import { Button } from '../../components/ui/Button'
+import { Input, Textarea, Select } from '../../components/ui/Input'
+import { Modal } from '../../components/ui/Modal'
+import { uploadToCloudinary } from '../../lib/cloudinary'
+import toast from 'react-hot-toast'
+
+const EMPTY_FORM = {
+  name: '', description: '', price: '', original_price: '',
+  category_id: '', stock: '10', brand: '', sku: '',
+  featured: false, is_new: true, is_on_sale: false, tags: ''
+}
+
+export function AdminProducts() {
+  const [products, setProducts] = useState<Product[]>([])
+  const [categories, setCategories] = useState<Category[]>([])
+  const [loading, setLoading] = useState(true)
+  const [search, setSearch] = useState('')
+  const [showModal, setShowModal] = useState(false)
+  const [editing, setEditing] = useState<Product | null>(null)
+  const [form, setForm] = useState(EMPTY_FORM)
+  const [images, setImages] = useState<string[]>([])
+  const [uploading, setUploading] = useState(false)
+  const [saving, setSaving] = useState(false)
+
+  useEffect(() => { fetchAll() }, [])
+
+  const fetchAll = async () => {
+    setLoading(true)
+    const [prodRes, catRes] = await Promise.all([
+      supabase.from('products').select('*, category:categories(*)').order('created_at', { ascending: false }),
+      supabase.from('categories').select('*').order('name')
+    ])
+    if (prodRes.data) setProducts(prodRes.data as any)
+    if (catRes.data) setCategories(catRes.data)
+    setLoading(false)
+  }
+
+  const openCreate = () => {
+    setEditing(null)
+    setForm(EMPTY_FORM)
+    setImages([])
+    setShowModal(true)
+  }
+
+  const openEdit = (product: Product) => {
+    setEditing(product)
+    setForm({
+      name: product.name,
+      description: product.description || '',
+      price: String(product.price),
+      original_price: String(product.original_price || ''),
+      category_id: product.category_id || '',
+      stock: String(product.stock),
+      brand: product.brand || '',
+      sku: product.sku || '',
+      featured: product.featured,
+      is_new: product.is_new,
+      is_on_sale: product.is_on_sale,
+      tags: product.tags?.join(', ') || ''
+    })
+    setImages(product.images || [])
+    setShowModal(true)
+  }
+
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files
+    if (!files?.length) return
+    setUploading(true)
+    try {
+      const urls = await Promise.all(Array.from(files).map(f => uploadToCloudinary(f, 'products')))
+      setImages(prev => [...prev, ...urls])
+      toast.success('تم رفع الصور بنجاح!', { style: { direction: 'rtl' } })
+    } catch (err) {
+      toast.error('فشل رفع الصور. تأكد من إعدادات Cloudinary', { style: { direction: 'rtl' } })
+    } finally {
+      setUploading(false)
+    }
+  }
+
+  const handleSave = async () => {
+    if (!form.name.trim() || !form.price) {
+      toast.error('يرجى ملء الحقول المطلوبة', { style: { direction: 'rtl' } })
+      return
+    }
+    setSaving(true)
+    const data = {
+      name: form.name.trim(),
+      description: form.description || null,
+      price: Number(form.price),
+      original_price: form.original_price ? Number(form.original_price) : null,
+      category_id: form.category_id || null,
+      stock: Number(form.stock) || 0,
+      brand: form.brand || null,
+      sku: form.sku || null,
+      images,
+      featured: form.featured,
+      is_new: form.is_new,
+      is_on_sale: form.is_on_sale,
+      tags: form.tags ? form.tags.split(',').map(t => t.trim()).filter(Boolean) : []
+    }
+
+    let error
+    if (editing) {
+      const res = await supabase.from('products').update({ ...data, updated_at: new Date().toISOString() }).eq('id', editing.id)
+      error = res.error
+    } else {
+      const res = await supabase.from('products').insert(data)
+      error = res.error
+    }
+
+    if (error) {
+      toast.error('حدث خطأ أثناء الحفظ: ' + error.message, { style: { direction: 'rtl' } })
+    } else {
+      toast.success(editing ? 'تم تحديث المنتج!' : 'تم إضافة المنتج!', { style: { direction: 'rtl' } })
+      setShowModal(false)
+      fetchAll()
+    }
+    setSaving(false)
+  }
+
+  const handleDelete = async (id: string) => {
+    if (!confirm('هل أنت متأكد من حذف هذا المنتج؟')) return
+    const { error } = await supabase.from('products').delete().eq('id', id)
+    if (error) toast.error('فشل الحذف', { style: { direction: 'rtl' } })
+    else { toast.success('تم حذف المنتج', { style: { direction: 'rtl' } }); fetchAll() }
+  }
+
+  const filtered = products.filter(p =>
+    p.name.toLowerCase().includes(search.toLowerCase()) ||
+    p.brand?.toLowerCase().includes(search.toLowerCase())
+  )
+
+  return (
+    <div>
+      <div className="flex items-center justify-between mb-6 gap-4">
+        <h2 className="text-xl font-bold text-gray-800">المنتجات ({products.length})</h2>
+        <Button onClick={openCreate} className="shrink-0">
+          <Plus size={18} /> منتج جديد
+        </Button>
+      </div>
+
+      {/* Search */}
+      <div className="bg-white rounded-2xl p-4 shadow-sm mb-4">
+        <div className="relative">
+          <input
+            type="text"
+            value={search}
+            onChange={e => setSearch(e.target.value)}
+            placeholder="ابحث عن منتج..."
+            className="w-full border border-gray-200 rounded-xl pr-10 pl-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+          />
+          <Search size={16} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400" />
+        </div>
+      </div>
+
+      {/* Table */}
+      <div className="bg-white rounded-2xl shadow-sm overflow-hidden">
+        {loading ? (
+          <div className="space-y-3 p-4">
+            {[1,2,3,4,5].map(i => <div key={i} className="h-16 bg-gray-100 rounded-xl animate-pulse" />)}
+          </div>
+        ) : filtered.length === 0 ? (
+          <div className="text-center py-16">
+            <Package size={48} className="mx-auto text-gray-300 mb-3" />
+            <p className="text-gray-500">لا توجد منتجات</p>
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full">
+              <thead className="bg-gray-50">
+                <tr className="text-right text-sm text-gray-500">
+                  <th className="px-4 py-3 font-medium">المنتج</th>
+                  <th className="px-4 py-3 font-medium hidden md:table-cell">الفئة</th>
+                  <th className="px-4 py-3 font-medium">السعر</th>
+                  <th className="px-4 py-3 font-medium hidden sm:table-cell">المخزون</th>
+                  <th className="px-4 py-3 font-medium">الحالة</th>
+                  <th className="px-4 py-3 font-medium">إجراءات</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filtered.map((product, i) => (
+                  <tr key={product.id} className="border-t border-gray-50 md:hover:bg-gray-50 transition-colors animate-popup-sm" style={{ animationDelay: `${i * 0.02}s` }}>
+                    <td className="px-4 py-3">
+                      <div className="flex items-center gap-3">
+                        <div className="w-12 h-12 rounded-xl overflow-hidden bg-gray-100 shrink-0">
+                          {product.images?.[0] ? (
+                            <img src={product.images[0]} alt="" className="w-full h-full object-cover" onError={e => { (e.target as HTMLImageElement).style.display='none' }} />
+                          ) : <Package size={24} className="m-auto mt-3 text-gray-300" />}
+                        </div>
+                        <div className="min-w-0">
+                          <p className="font-medium text-gray-800 text-sm line-clamp-1">{product.name}</p>
+                          {product.brand && <p className="text-xs text-blue-600">{product.brand}</p>}
+                        </div>
+                      </div>
+                    </td>
+                    <td className="px-4 py-3 text-sm text-gray-600 hidden md:table-cell">
+                      {(product.category as any)?.name_ar || (product.category as any)?.name || '—'}
+                    </td>
+                    <td className="px-4 py-3 font-bold text-blue-700 text-sm">{product.price.toLocaleString('ar-DZ')} دج</td>
+                    <td className="px-4 py-3 text-sm hidden sm:table-cell">
+                      <span className={`${product.stock > 10 ? 'text-green-600' : product.stock > 0 ? 'text-yellow-600' : 'text-red-600'} font-medium`}>
+                        {product.stock}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3">
+                      <div className="flex flex-wrap gap-1">
+                        {product.featured && <span className="text-xs bg-orange-100 text-orange-700 px-1.5 py-0.5 rounded">مميز</span>}
+                        {product.is_new && <span className="text-xs bg-green-100 text-green-700 px-1.5 py-0.5 rounded">جديد</span>}
+                        {product.is_on_sale && <span className="text-xs bg-red-100 text-red-700 px-1.5 py-0.5 rounded">عرض</span>}
+                      </div>
+                    </td>
+                    <td className="px-4 py-3">
+                      <div className="flex gap-2">
+                        <button
+                          onClick={() => openEdit(product)}
+                          className="p-2 text-blue-600 md:hover:bg-blue-50 rounded-lg transition-colors active:scale-95"
+                        >
+                          <Edit size={16} />
+                        </button>
+                        <button
+                          onClick={() => handleDelete(product.id)}
+                          className="p-2 text-red-500 md:hover:bg-red-50 rounded-lg transition-colors active:scale-95"
+                        >
+                          <Trash2 size={16} />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+
+      {/* Product Modal */}
+      <Modal isOpen={showModal} onClose={() => setShowModal(false)} title={editing ? 'تعديل منتج' : 'إضافة منتج جديد'} size="xl">
+        <div className="p-6 space-y-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <Input label="اسم المنتج" value={form.name} onChange={e => setForm(f => ({...f, name: e.target.value}))} required />
+            <Input label="الماركة" value={form.brand} onChange={e => setForm(f => ({...f, brand: e.target.value}))} placeholder="مثال: CROWN, EMTOP..." />
+            <Input label="السعر (دج)" type="number" value={form.price} onChange={e => setForm(f => ({...f, price: e.target.value}))} required />
+            <Input label="السعر الأصلي (قبل التخفيض)" type="number" value={form.original_price} onChange={e => setForm(f => ({...f, original_price: e.target.value}))} />
+            <Select
+              label="الفئة"
+              value={form.category_id}
+              onChange={e => setForm(f => ({...f, category_id: e.target.value}))}
+              options={categories.map(c => ({ value: c.id, label: c.name_ar || c.name }))}
+            />
+            <Input label="المخزون" type="number" value={form.stock} onChange={e => setForm(f => ({...f, stock: e.target.value}))} />
+            <Input label="رمز المنتج (SKU)" value={form.sku} onChange={e => setForm(f => ({...f, sku: e.target.value}))} />
+            <Input label="الوسوم (مفصولة بفاصلة)" value={form.tags} onChange={e => setForm(f => ({...f, tags: e.target.value}))} placeholder="برد، تبريد، قطع غيار" />
+          </div>
+
+          <Textarea label="الوصف" value={form.description} onChange={e => setForm(f => ({...f, description: e.target.value}))} rows={3} />
+
+          {/* Checkboxes */}
+          <div className="flex flex-wrap gap-4">
+            {[
+              { key: 'featured', label: '⭐ منتج مميز' },
+              { key: 'is_new', label: '🆕 منتج جديد' },
+              { key: 'is_on_sale', label: '🔥 في عرض' },
+            ].map(cb => (
+              <label key={cb.key} className="flex items-center gap-2 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={(form as any)[cb.key]}
+                  onChange={e => setForm(f => ({...f, [cb.key]: e.target.checked}))}
+                  className="w-4 h-4 accent-blue-600 rounded"
+                />
+                <span className="text-sm font-medium text-gray-700">{cb.label}</span>
+              </label>
+            ))}
+          </div>
+
+          {/* Images */}
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">الصور</label>
+            <div className="flex flex-wrap gap-3 mb-3">
+              {images.map((img, i) => (
+                <div key={i} className="relative w-20 h-20 rounded-xl overflow-hidden border border-gray-200 animate-popup-sm">
+                  <img src={img} alt="" className="w-full h-full object-cover" />
+                  <button
+                    onClick={() => setImages(prev => prev.filter((_, idx) => idx !== i))}
+                    className="absolute top-0.5 right-0.5 w-5 h-5 bg-red-500 text-white rounded-full flex items-center justify-center text-xs"
+                  >
+                    <X size={10} />
+                  </button>
+                </div>
+              ))}
+              <label className={`w-20 h-20 border-2 border-dashed border-gray-300 rounded-xl flex flex-col items-center justify-center cursor-pointer md:hover:border-blue-500 md:hover:bg-blue-50 transition-colors ${uploading ? 'opacity-50' : ''}`}>
+                <Upload size={20} className="text-gray-400 mb-1" />
+                <span className="text-xs text-gray-400">رفع</span>
+                <input type="file" accept="image/*" multiple onChange={handleImageUpload} className="hidden" disabled={uploading} />
+              </label>
+            </div>
+            {uploading && <p className="text-sm text-blue-600">جاري رفع الصور...</p>}
+          </div>
+
+          <div className="flex gap-3 pt-2">
+            <Button onClick={handleSave} loading={saving} className="flex-1">
+              {editing ? 'حفظ التعديلات' : 'إضافة المنتج'}
+            </Button>
+            <Button variant="outline" onClick={() => setShowModal(false)} className="flex-1">إلغاء</Button>
+          </div>
+        </div>
+      </Modal>
+    </div>
+  )
+}

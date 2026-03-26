@@ -1,0 +1,113 @@
+import { createClient } from '@supabase/supabase-js'
+
+const supabaseUrl = 'https://qebvufgyqzdklfstzplc.supabase.co'
+const supabaseAnonKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFlYnZ1Zmd5cXpka2xmc3R6cGxjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ1MjA2NzQsImV4cCI6MjA5MDA5NjY3NH0.W3faAZNjxyM-mmHvvcgxFwj-hvc1WQCnNMedb_ZLZdI'
+
+export const supabase = createClient(supabaseUrl, supabaseAnonKey)
+
+export type Database = {
+  public: {
+    Tables: {
+      profiles: {
+        Row: {
+          id: string
+          email: string
+          full_name: string | null
+          phone: string | null
+          address: string | null
+          wilaya: string | null
+          role: 'admin' | 'customer'
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id: string
+          email: string
+          full_name?: string | null
+          phone?: string | null
+          address?: string | null
+          wilaya?: string | null
+          role?: 'admin' | 'customer'
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          full_name?: string | null
+          phone?: string | null
+          address?: string | null
+          wilaya?: string | null
+          role?: 'admin' | 'customer'
+          updated_at?: string
+        }
+      }
+      categories: {
+        Row: {
+          id: string
+          name: string
+          name_ar: string | null
+          slug: string
+          description: string | null
+          image_url: string | null
+          created_at: string
+        }
+      }
+      products: {
+        Row: {
+          id: string
+          name: string
+          description: string | null
+          price: number
+          original_price: number | null
+          category_id: string | null
+          images: string[]
+          stock: number
+          featured: boolean
+          is_new: boolean
+          is_on_sale: boolean
+          sku: string | null
+          brand: string | null
+          tags: string[]
+          created_at: string
+          updated_at: string
+        }
+      }
+      orders: {
+        Row: {
+          id: string
+          user_id: string | null
+          status: 'pending' | 'confirmed' | 'processing' | 'shipped' | 'delivered' | 'cancelled'
+          total: number
+          customer_name: string
+          customer_phone: string
+          customer_address: string
+          customer_wilaya: string
+          notes: string | null
+          created_at: string
+          updated_at: string
+        }
+      }
+      order_items: {
+        Row: {
+          id: string
+          order_id: string
+          product_id: string
+          quantity: number
+          price: number
+          product_name: string
+          product_image: string | null
+        }
+      }
+      contacts: {
+        Row: {
+          id: string
+          name: string
+          email: string
+          phone: string | null
+          message: string
+          status: 'unread' | 'read' | 'replied'
+          created_at: string
+        }
+      }
+    }
+  }
+}
