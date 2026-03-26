@@ -6,6 +6,8 @@ import { useCart } from '../../context/CartContext'
 import { supabase } from '../../lib/supabase'
 import type { Category } from '../../types'
 
+import { DatabaseSetupBanner } from '../ui/DatabaseSetupBanner'
+
 export function Navbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [isUserOpen, setIsUserOpen] = useState(false)
@@ -51,6 +53,7 @@ export function Navbar() {
 
   return (
     <>
+      <DatabaseSetupBanner />
       {/* Top bar */}
       <div className="bg-blue-700 text-white text-sm py-2">
         <div className="max-w-7xl mx-auto px-4 flex items-center justify-between gap-4 text-center">
