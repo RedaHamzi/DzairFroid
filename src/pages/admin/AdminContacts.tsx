@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react'
-import { Eye, Trash2, MessageSquare } from 'lucide-react'
+import { Eye, Trash2, MessageSquare, AlertTriangle } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
 import type { Contact } from '../../types'
 import { Modal } from '../../components/ui/Modal'
+import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
 import toast from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'
 
@@ -18,6 +19,8 @@ export function AdminContacts() {
   const [contacts, setContacts] = useState<Contact[]>([])
   const [loading, setLoading] = useState(true)
   const [selected, setSelected] = useState<Contact | null>(null)
+  const [deleteConfirm, setDeleteConfirm] = useState<{ id: string } | null>(null)
+  const [saving, setSaving] = useState(false)
 
   const getStatusLabel = (status: string) => {
     switch (status) {
@@ -70,16 +73,20 @@ export function AdminContacts() {
     }
   }
 
-  const handleDelete = async (id: string) => {
-    if (!confirm(t('admin.confirmDelete', 'حذف هذه الرسالة؟'))) return
+  const handleDelete = async () => {
+    if (!deleteConfirm) return
+    setSaving(true)
     try {
-      const { error } = await supabase.from('contacts').delete().eq('id', id)
+      const { error } = await supabase.from('contacts').delete().eq('id', deleteConfirm.id)
       if (error) throw error
-      setContacts(prev => prev.filter(c => c.id !== id))
-      if (selected?.id === id) setSelected(null)
+      setContacts(prev => prev.filter(c => c.id !== deleteConfirm.id))
+      if (selected?.id === deleteConfirm.id) setSelected(null)
       toast.success(t('admin.success', 'تم الحذف'), { style: { direction: i18n.language === 'ar' ? 'rtl' : 'ltr' } })
+      setDeleteConfirm(null)
     } catch (err: any) {
       toast.error(t('common.error'), { style: { direction: i18n.language === 'ar' ? 'rtl' : 'ltr' } })
+    } finally {
+      setSaving(false)
     }
   }
 
@@ -143,7 +150,7 @@ export function AdminContacts() {
                   <button onClick={() => openContact(contact)} className="p-2 text-blue-500 md:hover:bg-blue-50 rounded-lg active:scale-95">
                     <Eye size={15} />
                   </button>
-                  <button onClick={() => handleDelete(contact.id)} className="p-2 text-red-400 md:hover:bg-red-50 rounded-lg active:scale-95">
+                  <button onClick={() => setDeleteConfirm({ id: contact.id })} className="p-2 text-red-400 md:hover:bg-red-50 rounded-lg active:scale-95">
                     <Trash2 size={15} />
                   </button>
                 </div>
@@ -152,6 +159,15 @@ export function AdminContacts() {
           </div>
         )}
       </div>
+
+      <ConfirmDialog
+        isOpen={!!deleteConfirm}
+        onClose={() => setDeleteConfirm(null)}
+        onConfirm={handleDelete}
+        title={t('admin.confirmDelete', 'تأكيد الحذف')}
+        message={t('admin.confirmDeleteMessage', 'هل أنت متأكد من حذف هذه الرسالة؟')}
+        isLoading={saving}
+      />
 
       {selected && (
         <Modal isOpen={true} onClose={() => setSelected(null)} title={t('admin.messageDetails', 'تفاصيل الرسالة')}>

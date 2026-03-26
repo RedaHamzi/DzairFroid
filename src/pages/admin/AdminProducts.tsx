@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from 'react'
-import { Plus, Edit, Trash2, Search, Package, Upload, X, ChevronRight, ChevronLeft } from 'lucide-react'
+import { Plus, Edit, Trash2, Search, Package, Upload, X, ChevronRight, ChevronLeft, AlertTriangle } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
 import type { Product, Category } from '../../types'
 import { Button } from '../../components/ui/Button'
 import { Input, Textarea, Select } from '../../components/ui/Input'
 import { Modal } from '../../components/ui/Modal'
+import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
 import { uploadToCloudinary } from '../../lib/cloudinary'
 import toast from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'
@@ -29,6 +30,7 @@ export function AdminProducts() {
   const [images, setImages] = useState<string[]>([])
   const [uploading, setUploading] = useState(false)
   const [saving, setSaving] = useState(false)
+  const [deleteConfirm, setDeleteConfirm] = useState<{ id: string } | null>(null)
 
   useEffect(() => { fetchAll() }, [])
 
@@ -126,11 +128,18 @@ export function AdminProducts() {
     setSaving(false)
   }
 
-  const handleDelete = async (id: string) => {
-    if (!confirm(t('admin.confirmDeleteProduct', 'هل أنت متأكد من حذف هذا المنتج؟'))) return
-    const { error } = await supabase.from('products').delete().eq('id', id)
-    if (error) toast.error(t('admin.deleteFailed', 'فشل الحذف'), { style: { direction: i18n.language === 'ar' ? 'rtl' : 'ltr' } })
-    else { toast.success(t('admin.productDeleted', 'تم حذف المنتج'), { style: { direction: i18n.language === 'ar' ? 'rtl' : 'ltr' } }); fetchAll() }
+  const handleDelete = async () => {
+    if (!deleteConfirm) return
+    setSaving(true)
+    const { error } = await supabase.from('products').delete().eq('id', deleteConfirm.id)
+    setSaving(false)
+    if (error) {
+      toast.error(t('admin.deleteFailed', 'فشل الحذف'), { style: { direction: i18n.language === 'ar' ? 'rtl' : 'ltr' } })
+    } else {
+      toast.success(t('admin.productDeleted', 'تم حذف المنتج'), { style: { direction: i18n.language === 'ar' ? 'rtl' : 'ltr' } })
+      setDeleteConfirm(null)
+      fetchAll()
+    }
   }
 
   const filtered = products.filter(p =>
@@ -228,7 +237,7 @@ export function AdminProducts() {
                           <Edit size={16} />
                         </button>
                         <button
-                          onClick={() => handleDelete(product.id)}
+                          onClick={() => setDeleteConfirm({ id: product.id })}
                           className="p-2 text-red-500 md:hover:bg-red-50 rounded-lg transition-colors active:scale-95"
                         >
                           <Trash2 size={16} />
@@ -242,6 +251,16 @@ export function AdminProducts() {
           </div>
         )}
       </div>
+
+      {/* Delete Confirmation */}
+      <ConfirmDialog
+        isOpen={!!deleteConfirm}
+        onClose={() => setDeleteConfirm(null)}
+        onConfirm={handleDelete}
+        title={t('admin.confirmDelete', 'تأكيد الحذف')}
+        message={t('admin.confirmDeleteProduct', 'هل أنت متأكد من حذف هذا المنتج؟')}
+        isLoading={saving}
+      />
 
       {/* Product Modal */}
       <Modal isOpen={showModal} onClose={() => setShowModal(false)} title={editing ? t('admin.editProduct', 'تعديل منتج') : t('admin.addNewProduct', 'إضافة منتج جديد')} size="xl">

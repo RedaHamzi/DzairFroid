@@ -5,6 +5,7 @@ import type { Category } from '../../types'
 import { Button } from '../../components/ui/Button'
 import { Input, Textarea } from '../../components/ui/Input'
 import { Modal } from '../../components/ui/Modal'
+import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
 import { uploadToCloudinary } from '../../lib/cloudinary'
 import toast from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'
@@ -22,6 +23,7 @@ export function AdminCategories() {
   const [form, setForm] = useState(EMPTY_FORM)
   const [saving, setSaving] = useState(false)
   const [uploading, setUploading] = useState(false)
+  const [deleteConfirm, setDeleteConfirm] = useState<{ id: string } | null>(null)
 
   useEffect(() => { fetchCategories() }, [])
 
@@ -107,11 +109,18 @@ export function AdminCategories() {
     setSaving(false)
   }
 
-  const handleDelete = async (id: string) => {
-    if (!confirm(t('admin.confirmDelete', 'هل أنت متأكد من حذف هذه الفئة؟'))) return
-    const { error } = await supabase.from('categories').delete().eq('id', id)
-    if (error) toast.error(t('admin.deleteFailed', 'فشل الحذف'), { style: { direction: i18n.language === 'ar' ? 'rtl' : 'ltr' } })
-    else { toast.success(t('admin.deleted', 'تم الحذف'), { style: { direction: i18n.language === 'ar' ? 'rtl' : 'ltr' } }); fetchCategories() }
+  const handleDelete = async () => {
+    if (!deleteConfirm) return
+    setSaving(true)
+    const { error } = await supabase.from('categories').delete().eq('id', deleteConfirm.id)
+    setSaving(false)
+    if (error) {
+      toast.error(t('admin.deleteFailed', 'فشل الحذف'), { style: { direction: i18n.language === 'ar' ? 'rtl' : 'ltr' } })
+    } else {
+      toast.success(t('admin.deleted', 'تم الحذف'), { style: { direction: i18n.language === 'ar' ? 'rtl' : 'ltr' } })
+      setDeleteConfirm(null)
+      fetchCategories()
+    }
   }
 
   return (
@@ -142,7 +151,7 @@ export function AdminCategories() {
                 <button onClick={() => openEdit(cat)} className="flex-1 flex items-center justify-center gap-1 py-1.5 text-sm text-blue-600 border border-blue-200 rounded-lg active:scale-95 transition-all md:hover:bg-blue-50">
                   <Edit size={14} /> {t('admin.edit', 'تعديل')}
                 </button>
-                <button onClick={() => handleDelete(cat.id)} className="flex-1 flex items-center justify-center gap-1 py-1.5 text-sm text-red-500 border border-red-200 rounded-lg active:scale-95 transition-all md:hover:bg-red-50">
+                <button onClick={() => setDeleteConfirm({ id: cat.id })} className="flex-1 flex items-center justify-center gap-1 py-1.5 text-sm text-red-500 border border-red-200 rounded-lg active:scale-95 transition-all md:hover:bg-red-50">
                   <Trash2 size={14} /> {t('admin.delete', 'حذف')}
                 </button>
               </div>
@@ -184,6 +193,15 @@ export function AdminCategories() {
           </div>
         </div>
       </Modal>
+
+      <ConfirmDialog
+        isOpen={!!deleteConfirm}
+        onClose={() => setDeleteConfirm(null)}
+        onConfirm={handleDelete}
+        title={t('admin.confirmDelete', 'تأكيد الحذف')}
+        message={t('admin.confirmDeleteCategory', 'هل أنت متأكد من حذف هذه الفئة؟')}
+        isLoading={saving}
+      />
     </div>
   )
 }

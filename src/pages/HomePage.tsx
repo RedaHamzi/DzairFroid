@@ -96,11 +96,8 @@ export function HomePage() {
       {/* Database setup notice */}
       {error === 'database' && !loading && (
         <div className="bg-amber-50 border-b border-amber-200 px-4 py-3 text-center text-sm text-amber-800" dir={language === 'ar' ? 'rtl' : 'ltr'}>
-          ⚠️ {t('home.dbSetup', language === 'fr'
-            ? 'Base de données non configurée. Exécutez le schéma SQL dans Supabase.'
-            : 'قاعدة البيانات غير مهيأة. قم بتشغيل مخطط SQL في Supabase.'
-          )}
-          {' '}<Link to="/setup" className="font-semibold underline">{t('home.setupInstructions', language === 'fr' ? 'Instructions' : 'التعليمات')}</Link>
+          ⚠️ {t('home.dbSetup', 'قاعدة البيانات غير مهيأة. قم بتشغيل مخطط SQL في Supabase.')}
+          {' '}<Link to="/setup" className="font-semibold underline">{t('home.setupInstructions', 'التعليمات')}</Link>
         </div>
       )}
 
@@ -127,7 +124,7 @@ export function HomePage() {
                   to={slide.link}
                   className="inline-flex items-center justify-center gap-2 bg-white text-blue-700 px-6 py-3 rounded-full font-bold transition-all active:scale-95 animate-popup shadow-lg"
                 >
-                  {t(slide.ctaKey)} <ChevronLeft size={18} />
+                  {t(slide.ctaKey)} {language === 'ar' ? <ArrowLeft size={18} /> : <ChevronLeft size={18} />}
                 </Link>
                 <Link
                   to="/shop"
@@ -182,7 +179,7 @@ export function HomePage() {
             <p className="text-gray-500 text-sm mt-1">{t('home.categories.subtitle')}</p>
           </div>
           <Link to="/shop" className="flex items-center gap-1 text-blue-600 font-medium text-sm transition-all">
-            {t('home.categories.viewAll')} <ArrowLeft size={16} />
+            {t('home.categories.viewAll')} {language === 'ar' ? <ArrowLeft size={16} className="rotate-180" /> : <ArrowLeft size={16} />}
           </Link>
         </div>
         {loading ? (

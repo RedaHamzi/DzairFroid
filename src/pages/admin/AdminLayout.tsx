@@ -2,11 +2,13 @@ import React, { useState } from 'react'
 import { Link, useLocation, useNavigate, Outlet } from 'react-router-dom'
 import {
   LayoutDashboard, Package, ShoppingCart, Users, Tag,
-  MessageSquare, Menu, X, LogOut, ChevronLeft, BarChart2
+  MessageSquare, Menu, X, LogOut, ChevronLeft, BarChart2,
+  ChevronRight
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useLanguage } from '../../context/LanguageContext'
 import { useAuth } from '../../context/AuthContext'
+import { LanguageSwitcher } from '../../components/ui/LanguageSwitcher'
 
 const navItems = [
   { to: '/admin', icon: <LayoutDashboard size={20} />, labelKey: 'admin.dashboard', fallback: 'الرئيسية', exact: true },
@@ -74,7 +76,7 @@ export function AdminLayout() {
               {item.icon}
               <span className="font-medium">{t(item.labelKey, item.fallback)}</span>
               {isActive(item.to, item.exact) && (
-                <ChevronLeft size={16} className={`ltr:ml-auto rtl:mr-auto transition-transform ${language === 'fr' ? '' : 'rotate-180'}`} />
+                language === 'ar' ? <ChevronRight size={16} className="mr-auto" /> : <ChevronLeft size={16} className="ml-auto" />
               )}
             </Link>
           ))}
@@ -123,7 +125,8 @@ export function AdminLayout() {
           <h1 className="font-bold text-gray-800 text-lg">
             {navItems.find(n => isActive(n.to, n.exact)) ? t(navItems.find(n => isActive(n.to, n.exact))!.labelKey) : t('admin.management', 'الإدارة')}
           </h1>
-          <div className="ltr:ml-auto rtl:mr-auto flex items-center gap-2">
+          <div className="ltr:ml-auto rtl:mr-auto flex items-center gap-4">
+            <LanguageSwitcher />
             <span className="text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full font-medium">
               {t('admin.roleAdmin', 'مدير')}
             </span>

@@ -1,8 +1,10 @@
 import React, { useState } from 'react'
 import { useLanguage } from '../../context/LanguageContext'
 import { Globe } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 
 export function LanguageSwitcher() {
+  const { t } = useTranslation()
   const { language, setLanguage } = useLanguage()
   const [open, setOpen] = useState(false)
 
@@ -18,7 +20,7 @@ export function LanguageSwitcher() {
       <button
         onClick={() => setOpen(o => !o)}
         className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border border-gray-200 text-sm text-gray-600 md:hover:border-blue-300 md:hover:text-blue-600 transition-colors active:scale-95"
-        title="Change language"
+        title={t('common.changeLanguage', 'تغيير اللغة')}
       >
         <Globe size={15} />
         <span className="font-medium">{current.short}</span>
