@@ -13,18 +13,18 @@ export function Input({ label, error, icon, helperText, className = '', ...props
       {label && (
         <label className="block text-sm font-medium text-gray-700 mb-1">
           {label}
-          {props.required && <span className="text-red-500 mr-1">*</span>}
+          {props.required && <span className="text-red-500 ms-1">*</span>}
         </label>
       )}
       <div className="relative">
         {icon && (
-          <div className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400">
+          <div className="absolute start-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none">
             {icon}
           </div>
         )}
         <input
           className={`w-full rounded-lg border transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-800 placeholder-gray-400 ${
-            icon ? 'pr-10 pl-4 py-2.5' : 'px-4 py-2.5'
+            icon ? 'ps-10 pe-4 py-2.5' : 'px-4 py-2.5'
           } ${
             error ? 'border-red-400 bg-red-50' : 'border-gray-300 bg-white'
           } ${className}`}
@@ -48,7 +48,7 @@ export function Textarea({ label, error, className = '', ...props }: TextareaPro
       {label && (
         <label className="block text-sm font-medium text-gray-700 mb-1">
           {label}
-          {props.required && <span className="text-red-500 mr-1">*</span>}
+          {props.required && <span className="text-red-500 ms-1">*</span>}
         </label>
       )}
       <textarea
@@ -74,7 +74,7 @@ export function Select({ label, error, options, className = '', ...props }: Sele
       {label && (
         <label className="block text-sm font-medium text-gray-700 mb-1">
           {label}
-          {props.required && <span className="text-red-500 mr-1">*</span>}
+          {props.required && <span className="text-red-500 ms-1">*</span>}
         </label>
       )}
       <select
@@ -83,7 +83,6 @@ export function Select({ label, error, options, className = '', ...props }: Sele
         } ${className}`}
         {...props}
       >
-        <option value="">اختر...</option>
         {options.map(opt => (
           <option key={opt.value} value={opt.value}>{opt.label}</option>
         ))}

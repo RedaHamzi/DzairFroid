@@ -1,12 +1,17 @@
 import React, { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Mail, ArrowRight, CheckCircle } from 'lucide-react'
+import { Mail, ArrowLeft, CheckCircle } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { useAuth } from '../../context/AuthContext'
+import { useLanguage } from '../../context/LanguageContext'
 import { Button } from '../../components/ui/Button'
 import { Input } from '../../components/ui/Input'
+import { LanguageSwitcher } from '../../components/ui/LanguageSwitcher'
 import toast from 'react-hot-toast'
 
 export function ForgotPasswordPage() {
+  const { t } = useTranslation()
+  const { dir } = useLanguage()
   const [email, setEmail] = useState('')
   const [loading, setLoading] = useState(false)
   const [sent, setSent] = useState(false)
@@ -18,7 +23,7 @@ export function ForgotPasswordPage() {
     setLoading(true)
     const { error } = await resetPassword(email)
     if (error) {
-      toast.error('حدث خطأ، تحقق من بريدك الإلكتروني', { style: { direction: 'rtl' } })
+      toast.error(t('common.error'))
     } else {
       setSent(true)
     }
@@ -26,8 +31,11 @@ export function ForgotPasswordPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center p-4" dir={dir}>
       <div className="w-full max-w-md">
+        <div className="flex justify-end mb-4">
+          <LanguageSwitcher />
+        </div>
         <div className="bg-white rounded-3xl shadow-xl p-8 animate-popup">
           {!sent ? (
             <>
@@ -35,12 +43,16 @@ export function ForgotPasswordPage() {
                 <div className="w-16 h-16 bg-blue-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
                   <Mail size={28} className="text-blue-600" />
                 </div>
-                <h1 className="text-2xl font-bold text-gray-800">نسيت كلمة المرور؟</h1>
-                <p className="text-gray-500 mt-2 text-sm">أدخل بريدك الإلكتروني وسنرسل لك رابط الاسترجاع</p>
+                <h1 className="text-2xl font-bold text-gray-800">{t('auth.forgotPassword')}</h1>
+                <p className="text-gray-500 mt-2 text-sm">
+                  {dir === 'rtl'
+                    ? 'أدخل بريدك الإلكتروني وسنرسل لك رابط الاسترجاع'
+                    : 'Entrez votre email et nous vous enverrons un lien de réinitialisation'}
+                </p>
               </div>
               <form onSubmit={handleSubmit} className="space-y-5">
                 <Input
-                  label="البريد الإلكتروني"
+                  label={t('auth.email')}
                   type="email"
                   value={email}
                   onChange={e => setEmail(e.target.value)}
@@ -49,23 +61,28 @@ export function ForgotPasswordPage() {
                   required
                 />
                 <Button type="submit" loading={loading} size="lg" className="w-full">
-                  إرسال رابط الاسترجاع
+                  {dir === 'rtl' ? 'إرسال رابط الاسترجاع' : 'Envoyer le lien'}
                 </Button>
               </form>
             </>
           ) : (
-            <div className="text-center animate-popup">
+            <div className="text-center animate-popup py-4">
               <CheckCircle size={64} className="mx-auto text-green-500 mb-4" />
-              <h2 className="text-xl font-bold text-gray-800 mb-2">تم الإرسال!</h2>
+              <h2 className="text-xl font-bold text-gray-800 mb-2">
+                {dir === 'rtl' ? 'تم الإرسال!' : 'Envoyé!'}
+              </h2>
               <p className="text-gray-500 text-sm mb-6">
-                تحقق من بريدك الإلكتروني <strong>{email}</strong> للحصول على رابط إعادة التعيين.
+                {dir === 'rtl'
+                  ? <>تحقق من بريدك الإلكتروني <strong>{email}</strong> للحصول على رابط إعادة التعيين.</>
+                  : <>Vérifiez votre boîte mail <strong>{email}</strong> pour le lien de réinitialisation.</>
+                }
               </p>
             </div>
           )}
 
           <div className="mt-6 text-center">
             <Link to="/login" className="inline-flex items-center gap-1 text-blue-600 text-sm md:hover:underline">
-              <ArrowRight size={14} className="rotate-180" /> العودة لتسجيل الدخول
+              <ArrowLeft size={14} /> {dir === 'rtl' ? 'العودة لتسجيل الدخول' : 'Retour à la connexion'}
             </Link>
           </div>
         </div>

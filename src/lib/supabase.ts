@@ -45,8 +45,10 @@ export type Database = {
           id: string
           name: string
           name_ar: string | null
+          name_fr: string | null
           slug: string
           description: string | null
+          description_fr: string | null
           image_url: string | null
           created_at: string
         }
@@ -55,7 +57,9 @@ export type Database = {
         Row: {
           id: string
           name: string
+          name_fr: string | null
           description: string | null
+          description_fr: string | null
           price: number
           original_price: number | null
           category_id: string | null

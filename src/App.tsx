@@ -1,8 +1,9 @@
-import React from 'react'
+import React, { Suspense } from 'react'
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { Toaster } from 'react-hot-toast'
 import { AuthProvider, useAuth } from './context/AuthContext'
 import { CartProvider } from './context/CartContext'
+import { LanguageProvider, useLanguage } from './context/LanguageContext'
 import { Navbar } from './components/layout/Navbar'
 import { Footer } from './components/layout/Footer'
 import { HomePage } from './pages/HomePage'
@@ -25,24 +26,33 @@ import { AdminUsers } from './pages/admin/AdminUsers'
 import { AdminContacts } from './pages/admin/AdminContacts'
 import { SetupPage } from './pages/SetupPage'
 
+function LoadingSpinner() {
+  return (
+    <div className="min-h-screen flex items-center justify-center">
+      <div className="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin" />
+    </div>
+  )
+}
+
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth()
-  if (loading) return <div className="min-h-screen flex items-center justify-center"><div className="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin" /></div>
+  if (loading) return <LoadingSpinner />
   if (!user) return <Navigate to="/login" replace />
   return <>{children}</>
 }
 
 function AdminRoute({ children }: { children: React.ReactNode }) {
   const { user, isAdmin, loading } = useAuth()
-  if (loading) return <div className="min-h-screen flex items-center justify-center"><div className="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin" /></div>
+  if (loading) return <LoadingSpinner />
   if (!user) return <Navigate to="/login" replace />
   if (!isAdmin) return <Navigate to="/" replace />
   return <>{children}</>
 }
 
 function MainLayout({ children }: { children: React.ReactNode }) {
+  const { dir } = useLanguage()
   return (
-    <div className="flex flex-col min-h-screen">
+    <div className="flex flex-col min-h-screen" dir={dir}>
       <Navbar />
       <main className="flex-1">{children}</main>
       <Footer />
@@ -89,10 +99,10 @@ function AppRoutes() {
           <div className="min-h-screen flex items-center justify-center text-center p-4">
             <div className="animate-popup">
               <div className="text-8xl mb-4">😕</div>
-              <h1 className="text-3xl font-bold text-gray-800 mb-3">404 - الصفحة غير موجودة</h1>
-              <p className="text-gray-500 mb-6">عذراً، الصفحة التي تبحث عنها غير موجودة</p>
-              <a href="/" className="bg-blue-600 text-white px-6 py-3 rounded-full font-bold md:hover:bg-blue-700 transition-colors">
-                العودة للرئيسية
+              <h1 className="text-3xl font-bold text-gray-800 mb-3">404</h1>
+              <p className="text-gray-500 mb-6">الصفحة غير موجودة / Page introuvable</p>
+              <a href="/" className="bg-blue-600 text-white px-6 py-3 rounded-full font-bold transition-colors active:scale-95">
+                العودة للرئيسية / Retour
               </a>
             </div>
           </div>
@@ -102,7 +112,8 @@ function AppRoutes() {
   )
 }
 
-function App() {
+function AppInner() {
+  const { language } = useLanguage()
   return (
     <BrowserRouter>
       <AuthProvider>
@@ -111,13 +122,26 @@ function App() {
           <Toaster
             position="top-center"
             toastOptions={{
-              style: { direction: 'rtl', fontFamily: 'inherit' },
+              style: {
+                direction: language === 'ar' ? 'rtl' : 'ltr',
+                fontFamily: 'inherit'
+              },
               duration: 3000,
             }}
           />
         </CartProvider>
       </AuthProvider>
     </BrowserRouter>
+  )
+}
+
+function App() {
+  return (
+    <Suspense fallback={<LoadingSpinner />}>
+      <LanguageProvider>
+        <AppInner />
+      </LanguageProvider>
+    </Suspense>
   )
 }
 
