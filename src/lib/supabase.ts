@@ -3,7 +3,18 @@ import { createClient } from '@supabase/supabase-js'
 const supabaseUrl = 'https://qebvufgyqzdklfstzplc.supabase.co'
 const supabaseAnonKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFlYnZ1Zmd5cXpka2xmc3R6cGxjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ1MjA2NzQsImV4cCI6MjA5MDA5NjY3NH0.W3faAZNjxyM-mmHvvcgxFwj-hvc1WQCnNMedb_ZLZdI'
 
-export const supabase = createClient(supabaseUrl, supabaseAnonKey)
+export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
+  auth: {
+    // Keep the session alive in localStorage across page reloads
+    persistSession: true,
+    // Automatically refresh the JWT before it expires
+    autoRefreshToken: true,
+    // Detect the recovery / magic-link token in the URL hash on page load
+    detectSessionInUrl: true,
+    // Use localStorage (default) – explicit for clarity
+    storage: window.localStorage,
+  },
+})
 
 export type Database = {
   public: {
