@@ -15,6 +15,7 @@ import { ContactPage } from './pages/ContactPage'
 import { LoginPage } from './pages/auth/LoginPage'
 import { RegisterPage } from './pages/auth/RegisterPage'
 import { ForgotPasswordPage } from './pages/auth/ForgotPasswordPage'
+import { ResetPasswordPage } from './pages/auth/ResetPasswordPage'
 import { ProfilePage } from './pages/ProfilePage'
 import { OrdersPage } from './pages/OrdersPage'
 import { AdminLayout } from './pages/admin/AdminLayout'
@@ -45,6 +46,8 @@ function AdminRoute({ children }: { children: React.ReactNode }) {
   const { user, isAdmin, loading } = useAuth()
   if (loading) return <LoadingSpinner />
   if (!user) return <Navigate to="/login" replace />
+  // isAdmin is false when profile is null (e.g. is_admin() permission error).
+  // In that case we fall back to redirecting home instead of looping forever.
   if (!isAdmin) return <Navigate to="/" replace />
   return <>{children}</>
 }
@@ -75,6 +78,8 @@ function AppRoutes() {
       <Route path="/login" element={<LoginPage />} />
       <Route path="/register" element={<RegisterPage />} />
       <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+      {/* Bug 5 fix: password recovery landing page */}
+      <Route path="/reset-password" element={<ResetPasswordPage />} />
 
       {/* Protected routes */}
       <Route path="/profile" element={<ProtectedRoute><MainLayout><ProfilePage /></MainLayout></ProtectedRoute>} />
