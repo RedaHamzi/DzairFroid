@@ -18,7 +18,7 @@ i18n
     detection: {
       order: ['localStorage', 'navigator'],
       caches: ['localStorage'],
-      lookupLocalStorage: 'dzairfroid_language',
+      lookupLocalStorage: 'rylfroid_language',
     },
     interpolation: {
       escapeValue: false,

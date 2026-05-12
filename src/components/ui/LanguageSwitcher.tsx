@@ -1,11 +1,11 @@
 import React, { useState } from 'react'
-import { useLanguage } from '../../context/LanguageContext'
+import { useLanguageStore } from '../../store/useLanguageStore'
 import { Globe } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 export function LanguageSwitcher() {
   const { t } = useTranslation()
-  const { language, setLanguage } = useLanguage()
+  const { language, setLanguage } = useLanguageStore()
   const [open, setOpen] = useState(false)
 
   const langs = [
@@ -29,8 +29,10 @@ export function LanguageSwitcher() {
       {open && (
         <>
           <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} />
-          <div className="absolute top-full mt-2 w-36 bg-white rounded-xl shadow-xl border border-gray-100 overflow-hidden animate-popup-sm z-50"
-            style={{ [language === 'ar' ? 'right' : 'left']: 0 }}>
+          <div
+            className="absolute top-full mt-2 w-36 bg-white rounded-xl shadow-xl border border-gray-100 overflow-hidden animate-popup-sm z-50"
+            style={{ [language === 'ar' ? 'right' : 'left']: 0 }}
+          >
             {langs.map(lang => (
               <button
                 key={lang.code}

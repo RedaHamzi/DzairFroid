@@ -1,9 +1,8 @@
-import React, { Suspense } from 'react'
+import React, { Suspense, useEffect } from 'react'
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { Toaster } from 'react-hot-toast'
-import { AuthProvider, useAuth } from './context/AuthContext'
-import { CartProvider } from './context/CartContext'
-import { LanguageProvider, useLanguage } from './context/LanguageContext'
+import { useAuthStore } from './store/useAuthStore'
+import { useLanguageStore } from './store/useLanguageStore'
 import { Navbar } from './components/layout/Navbar'
 import { Footer } from './components/layout/Footer'
 import { HomePage } from './pages/HomePage'
@@ -25,7 +24,8 @@ import { AdminOrders } from './pages/admin/AdminOrders'
 import { AdminCategories } from './pages/admin/AdminCategories'
 import { AdminUsers } from './pages/admin/AdminUsers'
 import { AdminContacts } from './pages/admin/AdminContacts'
-import { SetupPage } from './pages/SetupPage'
+
+// ─── Shared spinner ───────────────────────────────────────────────────────────
 
 function LoadingSpinner() {
   return (
@@ -35,25 +35,27 @@ function LoadingSpinner() {
   )
 }
 
+// ─── Route guards ─────────────────────────────────────────────────────────────
+
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
-  const { user, loading } = useAuth()
+  const { user, loading } = useAuthStore()
   if (loading) return <LoadingSpinner />
   if (!user) return <Navigate to="/login" replace />
   return <>{children}</>
 }
 
 function AdminRoute({ children }: { children: React.ReactNode }) {
-  const { user, isAdmin, loading } = useAuth()
+  const { user, isAdmin, loading } = useAuthStore()
   if (loading) return <LoadingSpinner />
   if (!user) return <Navigate to="/login" replace />
-  // isAdmin is false when profile is null (e.g. is_admin() permission error).
-  // In that case we fall back to redirecting home instead of looping forever.
   if (!isAdmin) return <Navigate to="/" replace />
   return <>{children}</>
 }
 
+// ─── Main layout (Navbar + Footer wrapper) ────────────────────────────────────
+
 function MainLayout({ children }: { children: React.ReactNode }) {
-  const { dir } = useLanguage()
+  const { dir } = useLanguageStore()
   return (
     <div className="flex flex-col min-h-screen" dir={dir}>
       <Navbar />
@@ -63,10 +65,12 @@ function MainLayout({ children }: { children: React.ReactNode }) {
   )
 }
 
+// ─── Routes ───────────────────────────────────────────────────────────────────
+
 function AppRoutes() {
   return (
     <Routes>
-      {/* Main routes with layout */}
+      {/* Public routes with layout */}
       <Route path="/" element={<MainLayout><HomePage /></MainLayout>} />
       <Route path="/shop" element={<MainLayout><ShopPage /></MainLayout>} />
       <Route path="/product/:id" element={<MainLayout><ProductPage /></MainLayout>} />
@@ -74,19 +78,19 @@ function AppRoutes() {
       <Route path="/about" element={<MainLayout><AboutPage /></MainLayout>} />
       <Route path="/contact" element={<MainLayout><ContactPage /></MainLayout>} />
 
-      {/* Auth routes */}
+      {/* Auth routes (no layout) */}
       <Route path="/login" element={<LoginPage />} />
       <Route path="/register" element={<RegisterPage />} />
       <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-      {/* Bug 5 fix: password recovery landing page */}
       <Route path="/reset-password" element={<ResetPasswordPage />} />
 
       {/* Protected routes */}
-      <Route path="/profile" element={<ProtectedRoute><MainLayout><ProfilePage /></MainLayout></ProtectedRoute>} />
-      <Route path="/orders" element={<ProtectedRoute><MainLayout><OrdersPage /></MainLayout></ProtectedRoute>} />
-
-      {/* Setup route */}
-      <Route path="/setup" element={<SetupPage />} />
+      <Route path="/profile" element={
+        <ProtectedRoute><MainLayout><ProfilePage /></MainLayout></ProtectedRoute>
+      } />
+      <Route path="/orders" element={
+        <ProtectedRoute><MainLayout><OrdersPage /></MainLayout></ProtectedRoute>
+      } />
 
       {/* Admin routes */}
       <Route path="/admin" element={<AdminRoute><AdminLayout /></AdminRoute>}>
@@ -117,37 +121,50 @@ function AppRoutes() {
   )
 }
 
+// ─── App root ─────────────────────────────────────────────────────────────────
+
+/**
+ * AppInner is rendered inside BrowserRouter so hooks like useNavigate work.
+ * It bootstraps auth and language stores once on mount.
+ */
 function AppInner() {
-  const { language } = useLanguage()
+  const initAuth     = useAuthStore(s => s.init)
+  const initLanguage = useLanguageStore(s => s.init)
+  const language     = useLanguageStore(s => s.language)
+
+  useEffect(() => {
+    // Boot language first (sync, no network) so the correct dir/lang is set
+    // before auth resolves and triggers any re-renders.
+    initLanguage()
+    // Boot auth listener; returns cleanup that unsubscribes on unmount.
+    const cleanup = initAuth()
+    return cleanup
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
   return (
-    <BrowserRouter>
-      <AuthProvider>
-        <CartProvider>
-          <AppRoutes />
-          <Toaster
-            position="top-center"
-            toastOptions={{
-              style: {
-                direction: language === 'ar' ? 'rtl' : 'ltr',
-                fontFamily: 'inherit'
-              },
-              duration: 3000,
-            }}
-          />
-        </CartProvider>
-      </AuthProvider>
-    </BrowserRouter>
+    <>
+      <AppRoutes />
+      <Toaster
+        position="top-center"
+        toastOptions={{
+          style: {
+            direction: language === 'ar' ? 'rtl' : 'ltr',
+            fontFamily: 'inherit'
+          },
+          duration: 3000,
+        }}
+      />
+    </>
   )
 }
 
-function App() {
+export default function App() {
   return (
     <Suspense fallback={<LoadingSpinner />}>
-      <LanguageProvider>
+      <BrowserRouter>
         <AppInner />
-      </LanguageProvider>
+      </BrowserRouter>
     </Suspense>
   )
 }
-
-export default App

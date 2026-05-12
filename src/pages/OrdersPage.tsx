@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Package, Eye } from 'lucide-react'
 import { supabase } from '../lib/supabase'
-import { useAuth } from '../context/AuthContext'
+import { useAuthStore } from '../store/useAuthStore'
 import { ORDER_STATUS_LABELS, ORDER_STATUS_COLORS } from '../types'
 import type { Order } from '../types'
 import { Modal } from '../components/ui/Modal'
@@ -14,7 +14,7 @@ export function OrdersPage() {
   const [orders, setOrders] = useState<Order[]>([])
   const [loading, setLoading] = useState(true)
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null)
-  const { user } = useAuth()
+  const { user } = useAuthStore()
 
   useEffect(() => {
     if (user) fetchOrders()
@@ -33,13 +33,13 @@ export function OrdersPage() {
 
   const getOrderStatus = (status: string) => {
     switch (status) {
-      case 'pending': return t('orders.status_pending', 'في الانتظار')
-      case 'confirmed': return t('orders.status_confirmed', 'مؤكد')
+      case 'pending':    return t('orders.status_pending',    'في الانتظار')
+      case 'confirmed':  return t('orders.status_confirmed',  'مؤكد')
       case 'processing': return t('orders.status_processing', 'قيد المعالجة')
-      case 'shipped': return t('orders.status_shipped', 'تم الشحن')
-      case 'delivered': return t('orders.status_delivered', 'تم التوصيل')
-      case 'cancelled': return t('orders.status_cancelled', 'ملغي')
-      default: return status
+      case 'shipped':    return t('orders.status_shipped',    'تم الشحن')
+      case 'delivered':  return t('orders.status_delivered',  'تم التوصيل')
+      case 'cancelled':  return t('orders.status_cancelled',  'ملغي')
+      default:           return status
     }
   }
 
@@ -51,10 +51,12 @@ export function OrdersPage() {
         .update({ status: 'cancelled' })
         .eq('id', orderId)
         .eq('user_id', user!.id)
-
       if (error) throw error
 
-      toast.success(t('orders.cancelSuccess', i18n.language === 'fr' ? 'Commande annulée avec succès' : 'تم إلغاء الطلب بنجاح'))
+      const msg = i18n.language === 'fr'
+        ? 'Commande annulée avec succès'
+        : 'تم إلغاء الطلب بنجاح'
+      toast.success(t('orders.cancelSuccess', msg))
       setOrders(prev => prev.map(o => o.id === orderId ? { ...o, status: 'cancelled' } : o))
       if (selectedOrder?.id === orderId) {
         setSelectedOrder({ ...selectedOrder, status: 'cancelled' })
@@ -67,12 +69,16 @@ export function OrdersPage() {
     }
   }
 
+  const locale = i18n.language === 'fr' ? 'fr-FR' : 'ar-DZ'
+
   if (!user) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
           <Package size={64} className="mx-auto text-gray-300 mb-4" />
-          <p className="text-gray-600 mb-4">{t('orders.loginRequired', 'يجب تسجيل الدخول لعرض طلباتك')}</p>
+          <p className="text-gray-600 mb-4">
+            {t('orders.loginRequired', 'يجب تسجيل الدخول لعرض طلباتك')}
+          </p>
           <Link to="/login" className="text-blue-600 font-medium">{t('nav.login')}</Link>
         </div>
       </div>
@@ -86,7 +92,7 @@ export function OrdersPage() {
 
         {loading ? (
           <div className="space-y-4">
-            {[1,2,3].map(i => (
+            {[1, 2, 3].map(i => (
               <div key={i} className="bg-white rounded-2xl p-6 animate-pulse">
                 <div className="flex justify-between mb-3">
                   <div className="h-5 bg-gray-200 rounded w-32" />
@@ -106,11 +112,19 @@ export function OrdersPage() {
         ) : (
           <div className="space-y-4">
             {orders.map((order, i) => (
-              <div key={order.id} className="bg-white rounded-2xl p-5 shadow-sm animate-popup-sm" style={{ animationDelay: `${i * 0.05}s` }}>
+              <div
+                key={order.id}
+                className="bg-white rounded-2xl p-5 shadow-sm animate-popup-sm"
+                style={{ animationDelay: `${i * 0.05}s` }}
+              >
                 <div className="flex items-start justify-between gap-3 mb-3">
                   <div>
-                    <p className="font-bold text-gray-800">{t('orders.order', 'طلب')} #{order.id.slice(-8).toUpperCase()}</p>
-                    <p className="text-sm text-gray-500">{new Date(order.created_at).toLocaleDateString(i18n.language === 'fr' ? 'fr-FR' : 'ar-DZ')}</p>
+                    <p className="font-bold text-gray-800">
+                      {t('orders.order', 'طلب')} #{order.id.slice(-8).toUpperCase()}
+                    </p>
+                    <p className="text-sm text-gray-500">
+                      {new Date(order.created_at).toLocaleDateString(locale)}
+                    </p>
                   </div>
                   <span className={`px-3 py-1 rounded-full text-xs font-medium ${ORDER_STATUS_COLORS[order.status]}`}>
                     {getOrderStatus(order.status)}
@@ -118,8 +132,12 @@ export function OrdersPage() {
                 </div>
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-sm text-gray-600">{(order as any).order_items?.length || 0} {t('cart.items')}</p>
-                    <p className="font-bold text-blue-700 text-lg">{order.total.toLocaleString(i18n.language === 'fr' ? 'fr-FR' : 'ar-DZ')} {t('common.da')}</p>
+                    <p className="text-sm text-gray-600">
+                      {(order as any).order_items?.length || 0} {t('cart.items')}
+                    </p>
+                    <p className="font-bold text-blue-700 text-lg">
+                      {order.total.toLocaleString(locale)} {t('common.da')}
+                    </p>
                   </div>
                   <button
                     onClick={() => setSelectedOrder(order)}
@@ -136,12 +154,19 @@ export function OrdersPage() {
 
       {/* Order Detail Modal */}
       {selectedOrder && (
-        <Modal isOpen={true} onClose={() => setSelectedOrder(null)} title={`${t('orders.orderDetails', 'تفاصيل الطلب')} #${selectedOrder.id.slice(-8).toUpperCase()}`} size="lg">
+        <Modal
+          isOpen={true}
+          onClose={() => setSelectedOrder(null)}
+          title={`${t('orders.orderDetails', 'تفاصيل الطلب')} #${selectedOrder.id.slice(-8).toUpperCase()}`}
+          size="lg"
+        >
           <div className="p-6">
             <div className="flex items-center justify-between mb-4">
-              <div>
-                <p className="text-sm text-gray-500">{new Date(selectedOrder.created_at).toLocaleDateString(i18n.language === 'fr' ? 'fr-FR' : 'ar-DZ', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</p>
-              </div>
+              <p className="text-sm text-gray-500">
+                {new Date(selectedOrder.created_at).toLocaleDateString(locale, {
+                  weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+                })}
+              </p>
               <span className={`px-3 py-1 rounded-full text-sm font-medium ${ORDER_STATUS_COLORS[selectedOrder.status]}`}>
                 {getOrderStatus(selectedOrder.status)}
               </span>
@@ -150,8 +175,13 @@ export function OrdersPage() {
             <div className="bg-gray-50 rounded-xl p-4 mb-4 space-y-2 text-sm" dir={i18n.language === 'ar' ? 'rtl' : 'ltr'}>
               <p><span className="text-gray-500">{t('checkout.fullName')}:</span> <strong>{selectedOrder.customer_name}</strong></p>
               <p><span className="text-gray-500">{t('checkout.phone')}:</span> <strong>{selectedOrder.customer_phone}</strong></p>
-              <p><span className="text-gray-500">{t('checkout.address')}:</span> <strong>{selectedOrder.customer_address}, {selectedOrder.customer_wilaya}</strong></p>
-              {selectedOrder.notes && <p><span className="text-gray-500">{t('checkout.notes')}:</span> {selectedOrder.notes}</p>}
+              <p>
+                <span className="text-gray-500">{t('checkout.address')}:</span>{' '}
+                <strong>{selectedOrder.customer_address}, {selectedOrder.customer_wilaya}</strong>
+              </p>
+              {selectedOrder.notes && (
+                <p><span className="text-gray-500">{t('checkout.notes')}:</span> {selectedOrder.notes}</p>
+              )}
             </div>
 
             <div className="mb-4">
@@ -163,7 +193,9 @@ export function OrdersPage() {
                       <p className="font-medium text-gray-800 text-sm">{item.product_name}</p>
                       <p className="text-xs text-gray-500">{t('cart.quantity')}: {item.quantity}</p>
                     </div>
-                    <p className="font-bold text-blue-700 text-sm">{(item.price * item.quantity).toLocaleString(i18n.language === 'fr' ? 'fr-FR' : 'ar-DZ')} {t('common.da')}</p>
+                    <p className="font-bold text-blue-700 text-sm">
+                      {(item.price * item.quantity).toLocaleString(locale)} {t('common.da')}
+                    </p>
                   </div>
                 ))}
               </div>
@@ -182,7 +214,9 @@ export function OrdersPage() {
               </div>
               <div className="flex items-center gap-3">
                 <span className="font-bold text-gray-800">{t('cart.total')}:</span>
-                <span className="font-bold text-2xl text-blue-700">{selectedOrder.total.toLocaleString(i18n.language === 'fr' ? 'fr-FR' : 'ar-DZ')} {t('common.da')}</span>
+                <span className="font-bold text-2xl text-blue-700">
+                  {selectedOrder.total.toLocaleString(locale)} {t('common.da')}
+                </span>
               </div>
             </div>
           </div>

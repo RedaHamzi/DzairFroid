@@ -2,28 +2,27 @@ import React, { useState } from 'react'
 import { Link, useLocation, useNavigate, Outlet } from 'react-router-dom'
 import {
   LayoutDashboard, Package, ShoppingCart, Users, Tag,
-  MessageSquare, Menu, X, LogOut, ChevronLeft, BarChart2,
-  ChevronRight
+  MessageSquare, Menu, X, LogOut, ChevronLeft, ChevronRight
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { useLanguage } from '../../context/LanguageContext'
-import { useAuth } from '../../context/AuthContext'
+import { useLanguageStore } from '../../store/useLanguageStore'
+import { useAuthStore } from '../../store/useAuthStore'
 import { LanguageSwitcher } from '../../components/ui/LanguageSwitcher'
 
 const navItems = [
-  { to: '/admin', icon: <LayoutDashboard size={20} />, labelKey: 'admin.dashboard', fallback: 'الرئيسية', exact: true },
-  { to: '/admin/products', icon: <Package size={20} />, labelKey: 'admin.products', fallback: 'المنتجات' },
-  { to: '/admin/orders', icon: <ShoppingCart size={20} />, labelKey: 'admin.orders', fallback: 'الطلبات' },
-  { to: '/admin/categories', icon: <Tag size={20} />, labelKey: 'admin.categories', fallback: 'الأقسام' },
-  { to: '/admin/users', icon: <Users size={20} />, labelKey: 'admin.users', fallback: 'المستخدمون' },
-  { to: '/admin/contacts', icon: <MessageSquare size={20} />, labelKey: 'admin.messages', fallback: 'الرسائل' },
+  { to: '/admin',            icon: <LayoutDashboard size={20} />, labelKey: 'admin.dashboard',  fallback: 'الرئيسية', exact: true },
+  { to: '/admin/products',   icon: <Package size={20} />,         labelKey: 'admin.products',   fallback: 'المنتجات' },
+  { to: '/admin/orders',     icon: <ShoppingCart size={20} />,    labelKey: 'admin.orders',     fallback: 'الطلبات' },
+  { to: '/admin/categories', icon: <Tag size={20} />,             labelKey: 'admin.categories', fallback: 'الأقسام' },
+  { to: '/admin/users',      icon: <Users size={20} />,           labelKey: 'admin.users',      fallback: 'المستخدمون' },
+  { to: '/admin/contacts',   icon: <MessageSquare size={20} />,   labelKey: 'admin.messages',   fallback: 'الرسائل' },
 ]
 
 export function AdminLayout() {
   const { t } = useTranslation()
-  const { language } = useLanguage()
+  const { language } = useLanguageStore()
   const [sidebarOpen, setSidebarOpen] = useState(false)
-  const { profile, signOut } = useAuth()
+  const { profile, signOut } = useAuthStore()
   const location = useLocation()
   const navigate = useNavigate()
 
@@ -48,10 +47,10 @@ export function AdminLayout() {
         <div className="flex items-center justify-between p-5 border-b border-gray-700">
           <Link to="/" className="flex items-center gap-2">
             <div className="w-9 h-9 bg-blue-600 rounded-xl flex items-center justify-center">
-              <span className="text-white font-bold">DZ</span>
+              <span className="text-white font-bold">RF</span>
             </div>
             <div>
-              <p className="font-bold text-white">DzairFroid</p>
+              <p className="font-bold text-white">RYLFroid</p>
               <p className="text-xs text-gray-400">{t('admin.controlPanel', 'لوحة الإدارة')}</p>
             </div>
           </Link>
@@ -76,25 +75,32 @@ export function AdminLayout() {
               {item.icon}
               <span className="font-medium">{t(item.labelKey, item.fallback)}</span>
               {isActive(item.to, item.exact) && (
-                language === 'ar' ? <ChevronRight size={16} className="mr-auto" /> : <ChevronLeft size={16} className="ml-auto" />
+                language === 'ar'
+                  ? <ChevronRight size={16} className="mr-auto" />
+                  : <ChevronLeft  size={16} className="ml-auto" />
               )}
             </Link>
           ))}
         </nav>
 
-        {/* User */}
+        {/* User footer */}
         <div className="p-4 border-t border-gray-700">
           <div className="flex items-center gap-3 mb-3">
             <div className="w-9 h-9 bg-blue-600 rounded-full flex items-center justify-center text-white font-bold text-sm">
               {profile?.full_name?.[0] || 'A'}
             </div>
             <div className="min-w-0">
-              <p className="text-sm font-medium text-white truncate">{profile?.full_name || t('admin.manager', 'المدير')}</p>
+              <p className="text-sm font-medium text-white truncate">
+                {profile?.full_name || t('admin.manager', 'المدير')}
+              </p>
               <p className="text-xs text-gray-400 truncate">{profile?.email}</p>
             </div>
           </div>
           <div className="flex gap-2">
-            <Link to="/" className="flex-1 text-center text-xs text-gray-400 md:hover:text-white py-2 rounded-lg md:hover:bg-gray-800 transition-colors">
+            <Link
+              to="/"
+              className="flex-1 text-center text-xs text-gray-400 md:hover:text-white py-2 rounded-lg md:hover:bg-gray-800 transition-colors"
+            >
               {t('admin.website', 'الموقع')}
             </Link>
             <button
@@ -107,9 +113,12 @@ export function AdminLayout() {
         </div>
       </aside>
 
-      {/* Overlay */}
+      {/* Mobile overlay */}
       {sidebarOpen && (
-        <div className="fixed inset-0 bg-black/50 z-40 lg:hidden" onClick={() => setSidebarOpen(false)} />
+        <div
+          className="fixed inset-0 bg-black/50 z-40 lg:hidden"
+          onClick={() => setSidebarOpen(false)}
+        />
       )}
 
       {/* Main content */}
@@ -123,7 +132,9 @@ export function AdminLayout() {
             <Menu size={22} />
           </button>
           <h1 className="font-bold text-gray-800 text-lg">
-            {navItems.find(n => isActive(n.to, n.exact)) ? t(navItems.find(n => isActive(n.to, n.exact))!.labelKey) : t('admin.management', 'الإدارة')}
+            {navItems.find(n => isActive(n.to, n.exact))
+              ? t(navItems.find(n => isActive(n.to, n.exact))!.labelKey)
+              : t('admin.management', 'الإدارة')}
           </h1>
           <div className="ltr:ml-auto rtl:mr-auto flex items-center gap-4">
             <LanguageSwitcher />
