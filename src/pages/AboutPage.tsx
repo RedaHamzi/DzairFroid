@@ -11,7 +11,7 @@ export function AboutPage() {
           <div className="inline-flex items-center gap-2 bg-white/20 rounded-full px-4 py-1 text-sm mb-4">
             من نحن
           </div>
-          <h1 className="text-3xl md:text-5xl font-bold mb-4">DzairFroid</h1>
+          <h1 className="text-3xl md:text-5xl font-bold mb-4">RYLFroid</h1>
           <p className="text-xl text-blue-200 mb-4">متجركم الأول في الجزائر</p>
           <p className="text-blue-100 max-w-2xl mx-auto leading-relaxed">
             نحن متخصصون في بيع قطع غيار التبريد والتكييف وأدوات الإصلاح المنزلي في جميع أنحاء الجزائر.
@@ -25,10 +25,10 @@ export function AboutPage() {
         <div className="max-w-5xl mx-auto px-4">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
             {[
-              { num: '+5000', label: 'مشتري سعيد', icon: <Users size={24} />, color: 'text-blue-600' },
-              { num: '+500', label: 'منتج متاح', icon: <Award size={24} />, color: 'text-green-600' },
-              { num: '58', label: 'ولاية يصلها التوصيل', icon: <Truck size={24} />, color: 'text-orange-600' },
-              { num: '100%', label: 'منتجات أصلية', icon: <ThumbsUp size={24} />, color: 'text-purple-600' },
+              { num: '+5000', label: 'مشتري سعيد',          icon: <Users   size={24} />, color: 'text-blue-600'   },
+              { num: '+500',  label: 'منتج متاح',            icon: <Award   size={24} />, color: 'text-green-600'  },
+              { num: '58',    label: 'ولاية يصلها التوصيل', icon: <Truck   size={24} />, color: 'text-orange-600' },
+              { num: '100%',  label: 'منتجات أصلية',         icon: <ThumbsUp size={24} />, color: 'text-purple-600' },
             ].map((stat, i) => (
               <div key={i} className="text-center p-6 rounded-2xl bg-gray-50 animate-popup-sm" style={{ animationDelay: `${i * 0.1}s` }}>
                 <div className={`mx-auto mb-3 ${stat.color} flex justify-center`}>{stat.icon}</div>
@@ -46,7 +46,7 @@ export function AboutPage() {
           <h2 className="text-2xl font-bold text-gray-800 mb-6 text-center">قصتنا</h2>
           <div className="bg-white rounded-2xl p-8 shadow-sm space-y-4 text-gray-600 leading-relaxed">
             <p>
-              بدأت رحلة DzairFroid من شغف حقيقي بخدمة التقنيين والمهندسين الجزائريين الذين كانوا يعانون من صعوبة إيجاد قطع الغيار الأصلية والأدوات المتخصصة.
+              بدأت رحلة RYLFroid من شغف حقيقي بخدمة التقنيين والمهندسين الجزائريين الذين كانوا يعانون من صعوبة إيجاد قطع الغيار الأصلية والأدوات المتخصصة.
             </p>
             <p>
               اليوم، أصبحنا المتجر المرجعي لكل من يبحث عن قطع غيار التبريد والتكييف، والثلاجات، وآلات الغسيل، وغيرها من الأجهزة المنزلية، مع ضمان الجودة والأصالة في كل منتج.
@@ -64,9 +64,9 @@ export function AboutPage() {
           <h2 className="text-2xl font-bold text-gray-800 mb-8 text-center">قيمنا</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {[
-              { icon: '🎯', title: 'الجودة أولاً', desc: 'نضمن أن جميع منتجاتنا أصلية ومعتمدة من الشركات المصنعة المعتمدة.' },
-              { icon: '🚀', title: 'خدمة سريعة', desc: 'نوصل طلبك في أسرع وقت ممكن إلى جميع ولايات الجزائر.' },
-              { icon: '💙', title: 'ثقة العملاء', desc: 'رضا العميل هو أولويتنا، ونسعى دائماً لتقديم أفضل تجربة تسوق.' },
+              { icon: '🎯', title: 'الجودة أولاً',  desc: 'نضمن أن جميع منتجاتنا أصلية ومعتمدة من الشركات المصنعة المعتمدة.' },
+              { icon: '🚀', title: 'خدمة سريعة',    desc: 'نوصل طلبك في أسرع وقت ممكن إلى جميع ولايات الجزائر.' },
+              { icon: '💙', title: 'ثقة العملاء',   desc: 'رضا العميل هو أولويتنا، ونسعى دائماً لتقديم أفضل تجربة تسوق.' },
             ].map((val, i) => (
               <div key={i} className="bg-white p-6 rounded-2xl shadow-sm text-center animate-popup-sm" style={{ animationDelay: `${i * 0.1}s` }}>
                 <div className="text-4xl mb-4">{val.icon}</div>
@@ -83,7 +83,10 @@ export function AboutPage() {
         <div className="max-w-2xl mx-auto text-center">
           <h2 className="text-2xl font-bold text-gray-800 mb-4">ابدأ التسوق الآن</h2>
           <p className="text-gray-600 mb-6">اكتشف مئات المنتجات بأفضل الأسعار مع توصيل سريع لباب منزلك</p>
-          <Link to="/shop" className="inline-flex items-center gap-2 bg-blue-600 text-white px-8 py-3 rounded-full font-bold md:hover:bg-blue-700 transition-colors active:scale-95 animate-popup">
+          <Link
+            to="/shop"
+            className="inline-flex items-center gap-2 bg-blue-600 text-white px-8 py-3 rounded-full font-bold md:hover:bg-blue-700 transition-colors active:scale-95 animate-popup"
+          >
             تصفح المتجر <ChevronLeft size={18} />
           </Link>
         </div>

@@ -1,15 +1,17 @@
 import React, { useState, useEffect } from 'react'
 import { User, Phone, MapPin, Mail, Save, RefreshCw } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { useAuth } from '../context/AuthContext'
+import { useAuthStore } from '../store/useAuthStore'
+import { useLanguageStore } from '../store/useLanguageStore'
 import { Button } from '../components/ui/Button'
 import { Input, Select } from '../components/ui/Input'
-import { ALGERIA_WILAYAS } from '../types'
+import { ALGERIA_WILAYAS_DATA } from '../types'
 import toast from 'react-hot-toast'
 
 export function ProfilePage() {
   const { t } = useTranslation()
-  const { user, profile, updateProfile, refreshProfile, loading } = useAuth()
+  const { language } = useLanguageStore()
+  const { user, profile, updateProfile, refreshProfile, loading } = useAuthStore()
   const [form, setForm] = useState({
     full_name: '',
     phone: '',
@@ -23,9 +25,9 @@ export function ProfilePage() {
     if (profile) {
       setForm({
         full_name: profile.full_name || '',
-        phone: profile.phone || '',
-        address: profile.address || '',
-        wilaya: profile.wilaya || ''
+        phone:     profile.phone    || '',
+        address:   profile.address  || '',
+        wilaya:    profile.wilaya   || ''
       })
     }
   }, [profile])
@@ -54,6 +56,17 @@ export function ProfilePage() {
     )
   }
 
+  // Build bilingual wilaya options for the Select
+  const wilayaOptions = [
+    { value: '', label: t('common.select') },
+    ...ALGERIA_WILAYAS_DATA.map(w => ({
+      value: w.value,
+      label: language === 'fr'
+        ? `${w.code.toString().padStart(2, '0')} – ${w.fr}`
+        : `${w.ar} (${w.code})`
+    }))
+  ]
+
   return (
     <div className="min-h-screen bg-gray-50 py-8">
       <div className="max-w-2xl mx-auto px-4">
@@ -62,7 +75,7 @@ export function ProfilePage() {
           <button
             onClick={handleRefresh}
             className="p-2 text-gray-400 md:hover:text-blue-600 transition-colors rounded-lg active:scale-95"
-            title="Refresh"
+            title={t('common.retry')}
           >
             <RefreshCw size={18} />
           </button>
@@ -90,9 +103,11 @@ export function ProfilePage() {
           {/* Show message if profile not loaded */}
           {!profile && (
             <div className="mb-6 p-4 bg-yellow-50 border border-yellow-200 rounded-xl text-sm text-yellow-700">
-              ⚠️ {' '}
-              {t('common.loading')} — {' '}
-              <button onClick={handleRefresh} className="underline font-medium">{t('common.retry')}</button>
+              ⚠️{' '}
+              {t('common.loading')} —{' '}
+              <button onClick={handleRefresh} className="underline font-medium">
+                {t('common.retry')}
+              </button>
             </div>
           )}
 
@@ -113,7 +128,9 @@ export function ProfilePage() {
               type="tel"
             />
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">{t('profile.email')}</label>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                {t('profile.email')}
+              </label>
               <div className="flex items-center gap-2 px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-lg text-gray-500 text-sm">
                 <Mail size={16} />
                 <span className="truncate">{user?.email}</span>
@@ -130,10 +147,7 @@ export function ProfilePage() {
               label={t('profile.wilaya')}
               value={form.wilaya}
               onChange={e => setForm(f => ({ ...f, wilaya: e.target.value }))}
-              options={[
-                { value: '', label: t('common.select') },
-                ...ALGERIA_WILAYAS.map(w => ({ value: w, label: w }))
-              ]}
+              options={wilayaOptions}
             />
             <Button type="submit" loading={saving} size="lg" className="w-full">
               <Save size={18} /> {t('profile.save')}

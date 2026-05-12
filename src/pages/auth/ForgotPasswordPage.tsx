@@ -2,8 +2,8 @@ import React, { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Mail, ArrowLeft, CheckCircle } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { useAuth } from '../../context/AuthContext'
-import { useLanguage } from '../../context/LanguageContext'
+import { useAuthStore } from '../../store/useAuthStore'
+import { useLanguageStore } from '../../store/useLanguageStore'
 import { Button } from '../../components/ui/Button'
 import { Input } from '../../components/ui/Input'
 import { LanguageSwitcher } from '../../components/ui/LanguageSwitcher'
@@ -11,11 +11,11 @@ import toast from 'react-hot-toast'
 
 export function ForgotPasswordPage() {
   const { t } = useTranslation()
-  const { dir } = useLanguage()
+  const { dir } = useLanguageStore()
   const [email, setEmail] = useState('')
   const [loading, setLoading] = useState(false)
   const [sent, setSent] = useState(false)
-  const { resetPassword } = useAuth()
+  const { resetPassword } = useAuthStore()
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -73,8 +73,8 @@ export function ForgotPasswordPage() {
               </h2>
               <p className="text-gray-500 text-sm mb-6">
                 {dir === 'rtl'
-                  ? <>تحقق من بريدك الإلكتروني <strong>{email}</strong> للحصول على رابط إعادة التعيين.</>
-                  : <>Vérifiez votre boîte mail <strong>{email}</strong> pour le lien de réinitialisation.</>
+                  ? <><span>تحقق من بريدك الإلكتروني </span><strong>{email}</strong><span> للحصول على رابط إعادة التعيين.</span></>
+                  : <><span>Vérifiez votre boîte mail </span><strong>{email}</strong><span> pour le lien de réinitialisation.</span></>
                 }
               </p>
             </div>

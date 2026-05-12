@@ -13,11 +13,10 @@
     "admin": "Administration",
     "cart": "Panier",
     "search": "Rechercher un produit...",
-    "categories": "Catégories"
+    "categories": "Catégories",
+    "logoDesc": "Pièces Froid & Clim"
   },
   "home": {
-    "dbSetup": "Base de données non configurée. Exécutez le schéma SQL dans Supabase.",
-    "setupInstructions": "Instructions",
     "hero": {
       "badge": "Boutique de confiance • Excellent service",
       "cta": "Acheter maintenant",
@@ -165,8 +164,8 @@
     "passwordMin": "Le mot de passe doit contenir au moins 6 caractères",
     "passwordMatch": "Les mots de passe ne correspondent pas",
     "nameRequired": "Le nom est requis",
-    "loginWith": "Connexion à DzairFroid",
-    "registerWith": "Créer un compte DzairFroid"
+    "loginWith": "Connexion à RYLFroid",
+    "registerWith": "Créer un compte RYLFroid"
   },
   "profile": {
     "title": "Mon profil",
@@ -203,7 +202,7 @@
   },
   "about": {
     "title": "À propos",
-    "subtitle": "DzairFroid - Votre référence en pièces détachées froid et climatisation",
+    "subtitle": "RYLFroid - Votre référence en pièces détachées froid et climatisation",
     "mission": "Notre mission",
     "vision": "Notre vision",
     "values": "Nos valeurs",
@@ -320,7 +319,8 @@
     "makeAdmin": "Promouvoir en admin",
     "adminRole": "Admin",
     "roleChanged": "Le rôle de {{name}} a été changé en {{role}}",
-    "orderStatusUpdated": "Statut de la commande mis à jour"
+    "orderStatusUpdated": "Statut de la commande mis à jour",
+    "confirmDeleteMessage": "Êtes-vous sûr de vouloir supprimer ce message?"
   },
   "common": {
     "loading": "Chargement...",

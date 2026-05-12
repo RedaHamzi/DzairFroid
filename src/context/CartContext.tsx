@@ -1,77 +1,18 @@
-import React, { createContext, useContext, useState, useEffect } from 'react'
-import type { CartItem, Product } from '../types'
+/**
+ * CartContext – backward-compatibility shim
+ *
+ * All state is now owned by useCartStore (Zustand + persist).
+ * This file re-exports the hook so that any legacy code still importing
+ * from '../context/CartContext' continues to work without changes.
+ *
+ * New code should import directly from '../store/useCartStore'.
+ */
 
-interface CartContextType {
-  items: CartItem[]
-  addToCart: (product: Product, quantity?: number) => void
-  removeFromCart: (productId: string) => void
-  updateQuantity: (productId: string, quantity: number) => void
-  clearCart: () => void
-  total: number
-  itemCount: number
-  isInCart: (productId: string) => boolean
-}
+export { useCartStore as useCart } from '../store/useCartStore'
 
-const CartContext = createContext<CartContextType | undefined>(undefined)
+// Re-export a no-op CartProvider so App.tsx doesn't need to change.
+import React from 'react'
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
-  const [items, setItems] = useState<CartItem[]>(() => {
-    try {
-      const saved = localStorage.getItem('dzairfroid_cart')
-      return saved ? JSON.parse(saved) : []
-    } catch { return [] }
-  })
-
-  useEffect(() => {
-    localStorage.setItem('dzairfroid_cart', JSON.stringify(items))
-  }, [items])
-
-  const addToCart = (product: Product, quantity = 1) => {
-    setItems(prev => {
-      const existing = prev.find(i => i.product.id === product.id)
-      if (existing) {
-        return prev.map(i =>
-          i.product.id === product.id
-            ? { ...i, quantity: i.quantity + quantity }
-            : i
-        )
-      }
-      return [...prev, { product, quantity }]
-    })
-  }
-
-  const removeFromCart = (productId: string) => {
-    setItems(prev => prev.filter(i => i.product.id !== productId))
-  }
-
-  const updateQuantity = (productId: string, quantity: number) => {
-    if (quantity <= 0) {
-      removeFromCart(productId)
-      return
-    }
-    setItems(prev =>
-      prev.map(i => i.product.id === productId ? { ...i, quantity } : i)
-    )
-  }
-
-  const clearCart = () => setItems([])
-
-  const total = items.reduce((sum, i) => sum + i.product.price * i.quantity, 0)
-  const itemCount = items.reduce((sum, i) => sum + i.quantity, 0)
-  const isInCart = (productId: string) => items.some(i => i.product.id === productId)
-
-  return (
-    <CartContext.Provider value={{
-      items, addToCart, removeFromCart, updateQuantity, clearCart,
-      total, itemCount, isInCart
-    }}>
-      {children}
-    </CartContext.Provider>
-  )
-}
-
-export const useCart = () => {
-  const ctx = useContext(CartContext)
-  if (!ctx) throw new Error('useCart must be used within CartProvider')
-  return ctx
+  return <>{children}</>
 }

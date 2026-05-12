@@ -2,8 +2,8 @@ import React, { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Eye, EyeOff, Mail, Lock, User, Phone, UserPlus } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { useAuth } from '../../context/AuthContext'
-import { useLanguage } from '../../context/LanguageContext'
+import { useAuthStore } from '../../store/useAuthStore'
+import { useLanguageStore } from '../../store/useLanguageStore'
 import { Button } from '../../components/ui/Button'
 import { Input } from '../../components/ui/Input'
 import { LanguageSwitcher } from '../../components/ui/LanguageSwitcher'
@@ -11,12 +11,12 @@ import toast from 'react-hot-toast'
 
 export function RegisterPage() {
   const { t } = useTranslation()
-  const { dir } = useLanguage()
+  const { dir } = useLanguageStore()
   const [form, setForm] = useState({ full_name: '', phone: '', email: '', password: '', confirmPass: '' })
   const [showPass, setShowPass] = useState(false)
   const [loading, setLoading] = useState(false)
   const [errors, setErrors] = useState<Record<string, string>>({})
-  const { signUp } = useAuth()
+  const { signUp } = useAuthStore()
   const navigate = useNavigate()
 
   const validate = () => {
@@ -52,7 +52,6 @@ export function RegisterPage() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center p-4" dir={dir}>
       <div className="w-full max-w-md">
-        {/* Language switcher */}
         <div className="flex justify-end mb-4">
           <LanguageSwitcher />
         </div>
@@ -61,11 +60,11 @@ export function RegisterPage() {
           <div className="text-center mb-8">
             <Link to="/">
               <div className="w-16 h-16 bg-blue-600 rounded-2xl flex items-center justify-center mx-auto mb-4">
-                <span className="text-white font-bold text-2xl">DZ</span>
+                <span className="text-white font-bold text-2xl">RF</span>
               </div>
             </Link>
             <h1 className="text-2xl font-bold text-gray-800">{t('auth.registerWith')}</h1>
-            <p className="text-gray-500 mt-1 text-sm">DzairFroid</p>
+            <p className="text-gray-500 mt-1 text-sm">RYLFroid</p>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4">

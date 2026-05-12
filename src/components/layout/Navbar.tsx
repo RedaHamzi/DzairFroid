@@ -2,24 +2,25 @@ import React, { useState, useEffect } from 'react'
 import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { ShoppingCart, Search, Menu, X, User, ChevronDown, LogOut, Settings, Package } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { useAuth } from '../../context/AuthContext'
-import { useCart } from '../../context/CartContext'
-import { useLanguage } from '../../context/LanguageContext'
+import { useAuthStore } from '../../store/useAuthStore'
+import { useCartStore } from '../../store/useCartStore'
+import { useLanguageStore } from '../../store/useLanguageStore'
 import { supabase } from '../../lib/supabase'
 import type { Category } from '../../types'
 import { LanguageSwitcher } from '../ui/LanguageSwitcher'
 
 export function Navbar() {
   const { t } = useTranslation()
-  const { language } = useLanguage()
+  const { language } = useLanguageStore()
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [isUserOpen, setIsUserOpen] = useState(false)
   const [isShopOpen, setIsShopOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
   const [categories, setCategories] = useState<Category[]>([])
   const [isScrolled, setIsScrolled] = useState(false)
-  const { user, profile, signOut, isAdmin } = useAuth()
-  const { itemCount } = useCart()
+
+  const { user, profile, signOut, isAdmin } = useAuthStore()
+  const itemCount = useCartStore(s => s.itemCount)
   const navigate = useNavigate()
   const location = useLocation()
 
@@ -79,17 +80,17 @@ export function Navbar() {
             {/* Logo */}
             <Link to="/" className="flex items-center gap-2 shrink-0">
               <div className="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center">
-                <span className="text-white font-bold text-lg">DZ</span>
+                <span className="text-white font-bold text-lg">RF</span>
               </div>
               <div className="hidden sm:block">
-                <div className="font-bold text-lg text-blue-700 leading-tight">DzairFroid</div>
+                <div className="font-bold text-lg text-blue-700 leading-tight">RYLFroid</div>
                 <div className="text-xs text-gray-500">
-                  {t('nav.logoDesc', language === 'fr' ? 'Pièces Froid & Clim' : 'متجر التبريد والتكييف')}
+                  {t('nav.logoDesc')}
                 </div>
               </div>
             </Link>
 
-            {/* Search - desktop */}
+            {/* Search – desktop */}
             <form onSubmit={handleSearch} className="hidden md:flex flex-1 max-w-lg">
               <div className="relative w-full">
                 <input
@@ -100,18 +101,22 @@ export function Navbar() {
                   className="w-full border border-gray-200 rounded-full px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-gray-50"
                   style={{ paddingInlineEnd: '2.5rem' }}
                 />
-                <button type="submit"
-                  className="absolute inset-y-0 end-3 flex items-center text-gray-400 md:hover:text-blue-600 transition-colors">
+                <button
+                  type="submit"
+                  className="absolute inset-y-0 end-3 flex items-center text-gray-400 md:hover:text-blue-600 transition-colors"
+                >
                   <Search size={16} />
                 </button>
               </div>
             </form>
 
-            {/* Desktop nav */}
+            {/* Desktop nav links */}
             <div className="hidden lg:flex items-center gap-6">
-              <Link to="/" className="text-gray-700 font-medium md:hover:text-blue-600 transition-colors">{t('nav.home')}</Link>
+              <Link to="/" className="text-gray-700 font-medium md:hover:text-blue-600 transition-colors">
+                {t('nav.home')}
+              </Link>
 
-              {/* Shop dropdown */}
+              {/* Categories dropdown */}
               <div className="relative">
                 <button
                   onClick={() => setIsShopOpen(!isShopOpen)}
@@ -121,7 +126,10 @@ export function Navbar() {
                 </button>
                 {isShopOpen && (
                   <div className="absolute top-full start-0 mt-2 w-64 bg-white rounded-xl shadow-xl border border-gray-100 overflow-hidden animate-popup-sm z-50">
-                    <Link to="/shop" className="block px-4 py-3 text-blue-600 font-semibold md:hover:bg-blue-50 transition-colors border-b border-gray-100">
+                    <Link
+                      to="/shop"
+                      className="block px-4 py-3 text-blue-600 font-semibold md:hover:bg-blue-50 transition-colors border-b border-gray-100"
+                    >
                       {t('nav.allProducts')}
                     </Link>
                     {categories.map(cat => (
@@ -137,13 +145,16 @@ export function Navbar() {
                 )}
               </div>
 
-              <Link to="/about" className="text-gray-700 font-medium md:hover:text-blue-600 transition-colors">{t('nav.about')}</Link>
-              <Link to="/contact" className="text-gray-700 font-medium md:hover:text-blue-600 transition-colors">{t('nav.contact')}</Link>
+              <Link to="/about" className="text-gray-700 font-medium md:hover:text-blue-600 transition-colors">
+                {t('nav.about')}
+              </Link>
+              <Link to="/contact" className="text-gray-700 font-medium md:hover:text-blue-600 transition-colors">
+                {t('nav.contact')}
+              </Link>
             </div>
 
             {/* Right actions */}
             <div className="flex items-center gap-2">
-              {/* Language switcher */}
               <LanguageSwitcher />
 
               {/* Cart */}
@@ -170,17 +181,28 @@ export function Navbar() {
                   {isUserOpen && (
                     <div className="absolute top-full end-0 mt-2 w-56 bg-white rounded-xl shadow-xl border border-gray-100 overflow-hidden animate-popup-sm z-50">
                       <div className="px-4 py-3 border-b border-gray-100">
-                        <p className="font-semibold text-gray-800 text-sm">{profile?.full_name || t('nav.defaultUser', language === 'fr' ? 'Utilisateur' : 'المستخدم')}</p>
+                        <p className="font-semibold text-gray-800 text-sm">
+                          {profile?.full_name || (language === 'fr' ? 'Utilisateur' : 'المستخدم')}
+                        </p>
                         <p className="text-xs text-gray-500 truncate">{user.email}</p>
                       </div>
-                      <Link to="/profile" className="flex items-center gap-3 px-4 py-2.5 text-gray-700 md:hover:bg-gray-50 transition-colors text-sm">
+                      <Link
+                        to="/profile"
+                        className="flex items-center gap-3 px-4 py-2.5 text-gray-700 md:hover:bg-gray-50 transition-colors text-sm"
+                      >
                         <User size={16} /> {t('nav.profile')}
                       </Link>
-                      <Link to="/orders" className="flex items-center gap-3 px-4 py-2.5 text-gray-700 md:hover:bg-gray-50 transition-colors text-sm">
+                      <Link
+                        to="/orders"
+                        className="flex items-center gap-3 px-4 py-2.5 text-gray-700 md:hover:bg-gray-50 transition-colors text-sm"
+                      >
                         <Package size={16} /> {t('nav.orders')}
                       </Link>
                       {isAdmin && (
-                        <Link to="/admin" className="flex items-center gap-3 px-4 py-2.5 text-blue-600 md:hover:bg-blue-50 transition-colors text-sm font-medium">
+                        <Link
+                          to="/admin"
+                          className="flex items-center gap-3 px-4 py-2.5 text-blue-600 md:hover:bg-blue-50 transition-colors text-sm font-medium"
+                        >
                           <Settings size={16} /> {t('nav.admin')}
                         </Link>
                       )}
@@ -235,15 +257,27 @@ export function Navbar() {
                 </div>
               </form>
 
-              <Link to="/" className="block px-3 py-2 text-gray-700 font-medium rounded-lg active:bg-gray-100">{t('nav.home')}</Link>
-              <Link to="/shop" className="block px-3 py-2 text-gray-700 font-medium rounded-lg active:bg-gray-100">{t('nav.allProducts')}</Link>
+              <Link to="/" className="block px-3 py-2 text-gray-700 font-medium rounded-lg active:bg-gray-100">
+                {t('nav.home')}
+              </Link>
+              <Link to="/shop" className="block px-3 py-2 text-gray-700 font-medium rounded-lg active:bg-gray-100">
+                {t('nav.allProducts')}
+              </Link>
               {categories.map(cat => (
-                <Link key={cat.id} to={`/shop?category=${cat.id}`} className="block px-6 py-2 text-gray-600 text-sm rounded-lg active:bg-gray-100">
+                <Link
+                  key={cat.id}
+                  to={`/shop?category=${cat.id}`}
+                  className="block px-6 py-2 text-gray-600 text-sm rounded-lg active:bg-gray-100"
+                >
                   {getCatName(cat)}
                 </Link>
               ))}
-              <Link to="/about" className="block px-3 py-2 text-gray-700 font-medium rounded-lg active:bg-gray-100">{t('nav.about')}</Link>
-              <Link to="/contact" className="block px-3 py-2 text-gray-700 font-medium rounded-lg active:bg-gray-100">{t('nav.contact')}</Link>
+              <Link to="/about" className="block px-3 py-2 text-gray-700 font-medium rounded-lg active:bg-gray-100">
+                {t('nav.about')}
+              </Link>
+              <Link to="/contact" className="block px-3 py-2 text-gray-700 font-medium rounded-lg active:bg-gray-100">
+                {t('nav.contact')}
+              </Link>
 
               {user ? (
                 <div className="pt-2 border-t border-gray-100 space-y-1">

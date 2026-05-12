@@ -13,11 +13,10 @@
     "admin": "لوحة الإدارة",
     "cart": "السلة",
     "search": "ابحث عن منتج...",
-    "categories": "أقسام المتجر"
+    "categories": "أقسام المتجر",
+    "logoDesc": "متجر التبريد والتكييف"
   },
   "home": {
-    "dbSetup": "قاعدة البيانات غير مهيأة. قم بتشغيل مخطط SQL في Supabase.",
-    "setupInstructions": "التعليمات",
     "hero": {
       "badge": "متجر موثوق • خدمة ممتازة",
       "cta": "تسوق الآن",
@@ -165,8 +164,8 @@
     "passwordMin": "كلمة المرور يجب أن تكون 6 أحرف على الأقل",
     "passwordMatch": "كلمات المرور غير متطابقة",
     "nameRequired": "الاسم مطلوب",
-    "loginWith": "تسجيل الدخول إلى DzairFroid",
-    "registerWith": "إنشاء حساب في DzairFroid"
+    "loginWith": "تسجيل الدخول إلى RYLFroid",
+    "registerWith": "إنشاء حساب في RYLFroid"
   },
   "profile": {
     "title": "الملف الشخصي",
@@ -203,7 +202,7 @@
   },
   "about": {
     "title": "من نحن",
-    "subtitle": "متجر DzairFroid - مرجعكم في قطع غيار التبريد والتكييف",
+    "subtitle": "متجر RYLFroid - مرجعكم في قطع غيار التبريد والتكييف",
     "mission": "مهمتنا",
     "vision": "رؤيتنا",
     "values": "قيمنا",
@@ -346,7 +345,8 @@
     "da": "دج",
     "currency": "دج",
     "noData": "لا توجد بيانات",
-    "select": "اختر..."
+    "select": "اختر...",
+    "changeLanguage": "تغيير اللغة"
   },
   "footer": {
     "description": "متجرك الموثوق لقطع غيار التبريد والتكييف في الجزائر",
