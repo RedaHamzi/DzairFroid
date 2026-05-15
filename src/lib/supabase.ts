@@ -13,6 +13,15 @@ export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
     detectSessionInUrl: true,
     // Use localStorage (default) – explicit for clarity
     storage: window.localStorage,
+    // Explicit storage key so it never changes between builds / renames
+    storageKey: 'sb-qebvufgyqzdklfstzplc-auth-token',
+    // ── Fix for "Lock was released because another request stole it" ──
+    // Supabase JS v2 uses navigator.locks by default. When multiple
+    // onAuthStateChange listeners (app-level + page-level) or React
+    // StrictMode double-mounts race for the same lock, the lock is
+    // "stolen" and profile fetches fail. Setting flowType to 'implicit'
+    // avoids the PKCE lock contention entirely.
+    flowType: 'implicit',
   },
 })
 
