@@ -153,9 +153,22 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   },
 
   // ── resetPassword ──────────────────────────────────────────────────────────
+  /**
+   * Sends a password-reset email via Supabase.
+   *
+   * The `redirectTo` is built from `VITE_SITE_URL` (set in Netlify env vars)
+   * so the email always links to the live site, even when the function is
+   * called from a preview / branch deploy.  Falls back to
+   * `window.location.origin` for local development.
+   *
+   * ⚠️  The URL must also be whitelisted in:
+   *   Supabase Dashboard → Authentication → URL Configuration → Redirect URLs
+   *   e.g. https://algfroid.netlify.app/reset-password
+   */
   resetPassword: async (email) => {
+    const siteUrl = import.meta.env.VITE_SITE_URL || window.location.origin
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: `${window.location.origin}/reset-password`
+      redirectTo: `${siteUrl.replace(/\/+$/, '')}/reset-password`
     })
     return { error }
   },
@@ -186,31 +199,46 @@ export const useAuthStore = create<AuthState>((set, get) => ({
    * Call once in App (or a top-level component) to bootstrap auth.
    * Returns a cleanup function that unsubscribes the listener.
    *
-   * Bug 3 fix: removed the separate supabase.auth.getSession() call.
-   * Supabase always fires INITIAL_SESSION synchronously when
-   * onAuthStateChange() is subscribed, delivering the cached session from
-   * localStorage with zero extra network round-trips. Relying solely on
-   * onAuthStateChange eliminates the duplicate profile-fetch that was
-   * causing ~63 requests on each page refresh.
+   * How it works:
+   * Supabase fires INITIAL_SESSION synchronously on subscribe, delivering
+   * the cached session from localStorage with zero extra network round-trips.
+   *
+   * After INITIAL_SESSION, a SIGNED_IN event may follow immediately when the
+   * token is still valid.  We track `initialised` so we don't re-fetch the
+   * profile for that duplicate event — avoiding lock-contention errors
+   * ("Lock was released because another request stole it") and double fetches.
    */
   init: () => {
+    // Guard: after INITIAL_SESSION has fetched the profile, ignore the
+    // redundant SIGNED_IN that Supabase fires right after.
+    let initialised = false
+
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       async (event, s) => {
         set({ session: s, user: s?.user ?? null })
 
         switch (event) {
           // Fired once on subscribe with the session already in localStorage.
-          // No network call — just read the cached token and fetch the profile.
           case 'INITIAL_SESSION': {
             if (s?.user) {
               await _fetchProfile(s.user.id, set)
             } else {
               set({ loading: false })
             }
+            initialised = true
             break
           }
 
           case 'SIGNED_IN': {
+            // Skip if we already handled this session via INITIAL_SESSION
+            if (initialised && s?.user && profileUserIdRef === s.user.id) {
+              // Profile already fetched — just ensure loading is off
+              const { profile: currentProfile } = get()
+              if (currentProfile) {
+                set({ loading: false })
+                break
+              }
+            }
             if (s?.user) {
               set({ loading: true })
               fetchingRef = false
@@ -218,10 +246,17 @@ export const useAuthStore = create<AuthState>((set, get) => ({
             } else {
               set({ profile: null, isAdmin: false, loading: false })
             }
+            initialised = true
             break
           }
 
-          case 'TOKEN_REFRESHED':
+          case 'TOKEN_REFRESHED': {
+            // Token refreshed — session/user already updated above.
+            // Don't re-fetch profile; it hasn't changed.
+            set({ loading: false })
+            break
+          }
+
           case 'USER_UPDATED': {
             if (s?.user) {
               set({ loading: true })
@@ -237,6 +272,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
             set({ profile: null, isAdmin: false, loading: false })
             profileUserIdRef = null
             fetchingRef = false
+            initialised = false
             break
           }
 
@@ -250,7 +286,6 @@ export const useAuthStore = create<AuthState>((set, get) => ({
             const { profile: currentProfile } = get()
             if (s?.user && !currentProfile && !fetchingRef) {
               set({ loading: true })
-              fetchingRef = false
               await _fetchProfile(s.user.id, set)
             } else if (!s) {
               set({ loading: false })
@@ -279,20 +314,31 @@ async function _fetchProfile(
   profileUserIdRef = userId
 
   try {
-    let { data, error } = await supabase
-      .from('profiles')
-      .select('*')
-      .eq('id', userId)
-      .single()
+    // Helper: race the Supabase query against a timeout so a stalled
+    // request never keeps loading=true forever.
+    const fetchWithTimeout = () =>
+      Promise.race([
+        supabase
+          .from('profiles')
+          .select('*')
+          .eq('id', userId)
+          .single()
+          .then(res => res),
+        new Promise<{ data: null; error: { message: string; code: string } }>(
+          resolve =>
+            setTimeout(
+              () => resolve({ data: null, error: { message: 'Profile fetch timed out', code: 'TIMEOUT' } }),
+              8000
+            )
+        ),
+      ])
+
+    let { data, error } = await fetchWithTimeout()
 
     // PGRST116 = "no rows" – new user, DB trigger may not have fired yet
     if (error?.code === 'PGRST116') {
       await new Promise(r => setTimeout(r, 600))
-      const retry = await supabase
-        .from('profiles')
-        .select('*')
-        .eq('id', userId)
-        .single()
+      const retry = await fetchWithTimeout()
       data = retry.data
       error = retry.error
     }
