@@ -2,6 +2,7 @@
 export const CLOUDINARY_CLOUD_NAME = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME
 export const CLOUDINARY_UPLOAD_PRESET = import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET
 
+// just a comment to test
 export const uploadToCloudinary = async (file: File, folder = 'products'): Promise<string> => {
   const formData = new FormData()
   formData.append('file', file)
