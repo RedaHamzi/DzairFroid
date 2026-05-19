@@ -230,6 +230,7 @@
   },
   "admin": {
     "dashboard": "Tableau de bord",
+    "analytics": "Analytique",
     "products": "Produits",
     "orders": "Commandes",
     "categories": "Catégories",

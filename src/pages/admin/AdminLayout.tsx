@@ -2,7 +2,7 @@ import React, { useState } from 'react'
 import { Link, useLocation, useNavigate, Outlet } from 'react-router-dom'
 import {
   LayoutDashboard, Package, ShoppingCart, Users, Tag,
-  MessageSquare, Menu, X, LogOut, ChevronLeft, ChevronRight
+  MessageSquare, Menu, X, LogOut, ChevronLeft, ChevronRight, BarChart3
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useLanguageStore } from '../../store/useLanguageStore'
@@ -11,6 +11,7 @@ import { LanguageSwitcher } from '../../components/ui/LanguageSwitcher'
 
 const navItems = [
   { to: '/admin',            icon: <LayoutDashboard size={20} />, labelKey: 'admin.dashboard',  fallback: 'الرئيسية', exact: true },
+  { to: '/admin/analytics',  icon: <BarChart3 size={20} />,       labelKey: 'admin.analytics',  fallback: 'التحليلات' },
   { to: '/admin/products',   icon: <Package size={20} />,         labelKey: 'admin.products',   fallback: 'المنتجات' },
   { to: '/admin/orders',     icon: <ShoppingCart size={20} />,    labelKey: 'admin.orders',     fallback: 'الطلبات' },
   { to: '/admin/categories', icon: <Tag size={20} />,             labelKey: 'admin.categories', fallback: 'الأقسام' },

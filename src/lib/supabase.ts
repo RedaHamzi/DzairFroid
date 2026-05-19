@@ -13,6 +13,23 @@ export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
     detectSessionInUrl: true,
     // Use localStorage (default) – explicit for clarity
     storage: window.localStorage,
+    // Explicit storage key so it never changes between builds / renames
+    storageKey: 'sb-qebvufgyqzdklfstzplc-auth-token',
+    // Use implicit flow (no PKCE code exchange needed)
+    flowType: 'implicit',
+    // ── Fix for "Lock was released because another request stole it" ──
+    // Supabase JS v2 uses navigator.locks by default to synchronise
+    // token refresh across browser tabs. In this single-page app the
+    // lock causes contention when multiple auth operations run close
+    // together (e.g. PASSWORD_RECOVERY → updateUser). Providing a
+    // no-op lock function disables the navigator lock entirely while
+    // keeping session persistence working. This is safe because:
+    //   1. The app runs in a single tab context (not multi-tab critical)
+    //   2. autoRefreshToken still works — it just won't coordinate
+    //      across tabs, which is acceptable for this use case.
+    lock: async (_name: string, _acquireTimeout: number, fn: () => Promise<any>) => {
+      return await fn()
+    },
   },
 })
 

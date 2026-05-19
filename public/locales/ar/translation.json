@@ -230,6 +230,7 @@
   },
   "admin": {
     "dashboard": "لوحة التحكم",
+    "analytics": "التحليلات",
     "products": "المنتجات",
     "orders": "الطلبات",
     "categories": "الأقسام",

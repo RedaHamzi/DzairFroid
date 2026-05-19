@@ -30,15 +30,80 @@ export function AdminOrders() {
     setLoading(false)
   }
 
-  const updateStatus = async (orderId: string, status: string) => {
+  const updateStatus = async (orderId: string, newStatus: string) => {
+    // Find the order and its current status
+    const order = orders.find(o => o.id === orderId)
+    if (!order) return
+
+    const oldStatus = order.status
+    // If status didn't change, do nothing
+    if (oldStatus === newStatus) return
+
+    // Get order items for stock adjustment
+    const orderItems: any[] = (order as any).order_items || []
+
+    // ── Stock adjustment logic ──────────────────────────────────────────
+    // Statuses that are considered "stock-consuming" (stock was deducted):
+    //   confirmed, processing, shipped, delivered
+    // Statuses that are "stock-neutral" (stock NOT deducted):
+    //   pending, cancelled
+    const stockConsuming = ['confirmed', 'processing', 'shipped', 'delivered']
+    const wasConsuming = stockConsuming.includes(oldStatus)
+    const willBeConsuming = stockConsuming.includes(newStatus)
+
+    // Case 1: Moving FROM non-consuming TO consuming → DECREASE stock
+    // Case 2: Moving FROM consuming TO non-consuming → INCREASE (restore) stock
+    // Case 3: Both consuming or both non-consuming → no stock change
+    let stockAdjustment: 'decrease' | 'increase' | 'none' = 'none'
+    if (!wasConsuming && willBeConsuming) {
+      stockAdjustment = 'decrease'
+    } else if (wasConsuming && !willBeConsuming) {
+      stockAdjustment = 'increase'
+    }
+
+    // Perform stock adjustment if needed
+    if (stockAdjustment !== 'none' && orderItems.length > 0) {
+      for (const item of orderItems) {
+        if (!item.product_id) continue
+        // Fetch current stock
+        const { data: product, error: fetchErr } = await supabase
+          .from('products')
+          .select('stock')
+          .eq('id', item.product_id)
+          .single()
+
+        if (fetchErr || !product) {
+          console.warn(`Could not fetch product ${item.product_id} for stock update`)
+          continue
+        }
+
+        const newStock = stockAdjustment === 'decrease'
+          ? Math.max(0, product.stock - item.quantity)
+          : product.stock + item.quantity
+
+        const { error: stockErr } = await supabase
+          .from('products')
+          .update({ stock: newStock, updated_at: new Date().toISOString() })
+          .eq('id', item.product_id)
+
+        if (stockErr) {
+          console.warn(`Failed to update stock for product ${item.product_id}:`, stockErr.message)
+        }
+      }
+    }
+
+    // Update the order status
     const { error } = await supabase
       .from('orders')
-      .update({ status, updated_at: new Date().toISOString() })
+      .update({ status: newStatus, updated_at: new Date().toISOString() })
       .eq('id', orderId)
+
     if (!error) {
-      setOrders(prev => prev.map(o => o.id === orderId ? { ...o, status: status as any } : o))
-      if (selectedOrder?.id === orderId) setSelectedOrder(prev => prev ? { ...prev, status: status as any } : null)
+      setOrders(prev => prev.map(o => o.id === orderId ? { ...o, status: newStatus as any } : o))
+      if (selectedOrder?.id === orderId) setSelectedOrder(prev => prev ? { ...prev, status: newStatus as any } : null)
       toast.success(t('admin.orderStatusUpdated', 'تم تحديث حالة الطلب'), { style: { direction: i18n.language === 'ar' ? 'rtl' : 'ltr' } })
+    } else {
+      toast.error(t('common.error', 'حدث خطأ'))
     }
   }
 

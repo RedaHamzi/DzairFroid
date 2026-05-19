@@ -1,8 +1,9 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { Lock, Eye, EyeOff, CheckCircle, AlertCircle } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useLanguageStore } from '../../store/useLanguageStore'
+import { useAuthStore } from '../../store/useAuthStore'
 import { supabase } from '../../lib/supabase'
 import { Button } from '../../components/ui/Button'
 import { Input } from '../../components/ui/Input'
@@ -24,29 +25,50 @@ export function ResetPasswordPage() {
   const [saving, setSaving] = useState(false)
   const [errors, setErrors] = useState<{ password?: string; confirmPass?: string }>({})
 
+  // ── Detect recovery session from the auth store ──────────────────────────
+  // Instead of creating a SECOND onAuthStateChange listener (which causes
+  // navigator.locks contention: "Lock was released because another request
+  // stole it"), we subscribe to the Zustand store's session/user fields.
+  // The global listener in useAuthStore.init() has already processed the
+  // recovery token from the URL hash.
+  const session = useAuthStore(s => s.session)
+  const user = useAuthStore(s => s.user)
+  const authLoading = useAuthStore(s => s.loading)
+  const readyRef = useRef(false)
+
   useEffect(() => {
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      async (event, session) => {
-        if (event === 'PASSWORD_RECOVERY' && session) {
+    // If already determined, skip
+    if (readyRef.current) return
+
+    // Still loading the auth state from Supabase – wait
+    if (authLoading) return
+
+    // Auth finished loading. If we have a valid session, the recovery
+    // token in the URL hash was exchanged successfully.
+    if (session && user) {
+      readyRef.current = true
+      setPageState('ready')
+      return
+    }
+
+    // No session after auth finished – check if the URL hash contains
+    // a recovery token that hasn't been consumed yet (edge case: auth
+    // init might have already consumed it). Give a short grace period.
+    const timer = setTimeout(() => {
+      if (!readyRef.current) {
+        // Check once more
+        const { session: s } = useAuthStore.getState()
+        if (s) {
+          readyRef.current = true
           setPageState('ready')
-        } else if (event === 'SIGNED_IN' && session) {
-          setPageState('ready')
-        } else if (event === 'SIGNED_OUT' || (!session && event !== 'INITIAL_SESSION')) {
+        } else {
           setPageState('invalid')
         }
       }
-    )
-
-    // Fallback: give the hash-exchange 3 s to resolve, then mark invalid
-    const timer = setTimeout(() => {
-      setPageState(prev => prev === 'loading' ? 'invalid' : prev)
     }, 3000)
 
-    return () => {
-      subscription.unsubscribe()
-      clearTimeout(timer)
-    }
-  }, [])
+    return () => clearTimeout(timer)
+  }, [session, user, authLoading])
 
   const validate = () => {
     const e: { password?: string; confirmPass?: string } = {}
@@ -61,14 +83,20 @@ export function ResetPasswordPage() {
     e.preventDefault()
     if (!validate()) return
     setSaving(true)
-    const { error } = await supabase.auth.updateUser({ password })
-    setSaving(false)
-    if (error) {
-      toast.error(error.message || t('common.error'))
-    } else {
-      setPageState('success')
-      await supabase.auth.signOut()
-      setTimeout(() => navigate('/login', { replace: true }), 3000)
+    try {
+      const { error } = await supabase.auth.updateUser({ password })
+      if (error) {
+        toast.error(error.message || t('common.error'))
+      } else {
+        setPageState('success')
+        // Sign out so the user must log in with the new password
+        await supabase.auth.signOut()
+        setTimeout(() => navigate('/login', { replace: true }), 3000)
+      }
+    } catch (err: any) {
+      toast.error(err?.message || t('common.error'))
+    } finally {
+      setSaving(false)
     }
   }
 
