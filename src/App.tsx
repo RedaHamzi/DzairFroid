@@ -24,6 +24,7 @@ import { AdminOrders } from './pages/admin/AdminOrders'
 import { AdminCategories } from './pages/admin/AdminCategories'
 import { AdminUsers } from './pages/admin/AdminUsers'
 import { AdminContacts } from './pages/admin/AdminContacts'
+import { AdminAnalytics } from './pages/admin/AdminAnalytics'
 
 // ─── Shared spinner ───────────────────────────────────────────────────────────
 
@@ -95,6 +96,7 @@ function AppRoutes() {
       {/* Admin routes */}
       <Route path="/admin" element={<AdminRoute><AdminLayout /></AdminRoute>}>
         <Route index element={<AdminDashboard />} />
+        <Route path="analytics" element={<AdminAnalytics />} />
         <Route path="products" element={<AdminProducts />} />
         <Route path="orders" element={<AdminOrders />} />
         <Route path="categories" element={<AdminCategories />} />
